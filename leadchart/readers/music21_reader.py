@@ -1,0 +1,193 @@
+"""Read any score music21 reads (MusicXML/MXL, ABC, MIDI, RomanText, kern) into a lead sheet.
+
+Needs the ``music21`` extra (``pip install leadchart[music21]``).
+
+* **Chords**: the score's chord symbols (MusicXML ``<harmony>``, ABC ``"Am"``) when it
+  has them (confidence 1.0); a RomanText analysis's numerals (1.0); otherwise a
+  harmonic reduction: ``chordify`` the score, keep one chord per bar-beat change, and
+  label it (confidence 0.5).
+* **Melody**: the part named like a melody, else the top part's skyline
+  (:func:`leadchart.infer.melody_track`, :func:`leadchart.infer.skyline`), with that
+  confidence.
+* **Key**: the score's key signature or key, else Krumhansl-Schmuckler on the melody
+  and chords (:func:`leadchart.infer.find_key`).
+
+Times are music21 offsets (quarter notes).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Union
+
+from leadchart import infer
+from leadchart.model import Chord, KeyRegion, LeadSheet, MeterRegion, Note, Scale
+
+KIND = "music21_score"
+
+
+def _m21():
+    try:
+        import music21  # noqa: F401
+    except ImportError as e:  # pragma: no cover - depends on the environment
+        raise ImportError(
+            "Reading this format needs music21: pip install 'leadchart[music21]'"
+        ) from e
+    return music21
+
+
+def parse(source: Union[str, Path], **kwargs):
+    """Parse a file path (or music21-parsable text) into a music21 Score."""
+    return _m21().converter.parse(str(source), **kwargs)
+
+
+def _notes(part) -> List[Note]:
+    out = []
+    for n in part.flatten().notes:
+        start = float(n.getOffsetInHierarchy(part))
+        end = start + float(n.quarterLength)
+        pitches = [n.pitch] if hasattr(n, "pitch") else list(n.pitches)
+        if end > start and pitches:
+            out.append(Note(start, end, max(p.midi for p in pitches)))
+    return out
+
+
+def _chord(c, start, end, *, confidence, symbol="", source_rn="") -> Chord:
+    root = c.root()
+    pcs = tuple(sorted({(p.pitchClass - root.pitchClass) % 12 for p in c.pitches}))
+    bass = c.bass().pitchClass if c.bass() is not None else None
+    inversion = c.inversion() if c.inversion() is not None and len(pcs) >= 3 else 0
+    return Chord(
+        start,
+        end,
+        root_pc=root.pitchClass,
+        pcs=pcs,
+        inversion=inversion if inversion is not None else 0,
+        bass_pc=bass,
+        symbol=symbol,
+        source_rn=source_rn,
+        confidence=confidence,
+    )
+
+
+def _with_ends(starts_and_chords, end):
+    items = sorted(starts_and_chords, key=lambda x: x[0])
+    out = []
+    for i, (start, make) in enumerate(items):
+        stop = items[i + 1][0] if i + 1 < len(items) else end
+        if stop > start:
+            out.append(make(start, stop))
+    return out
+
+
+def from_score(score, *, meta: dict = None) -> LeadSheet:
+    """A lead sheet from a music21 Score (or Stream)."""
+    m21 = _m21()
+    flat = score.flatten()
+    end = float(score.highestTime)
+
+    # chords: symbols, else RomanText numerals, else a harmonic reduction
+    symbols = list(flat.getElementsByClass(m21.harmony.ChordSymbol))
+    numerals = list(flat.getElementsByClass(m21.roman.RomanNumeral))
+    if symbols:
+        chords = _with_ends(
+            [
+                (
+                    float(s.getOffsetInHierarchy(score)),
+                    lambda a, b, s=s: _chord(s, a, b, confidence=1.0, symbol=s.figure),
+                )
+                for s in symbols
+                if s.pitches
+            ],
+            end,
+        )
+    elif numerals:
+        chords = _with_ends(
+            [
+                (
+                    float(r.getOffsetInHierarchy(score)),
+                    lambda a, b, r=r: _chord(
+                        r, a, b, confidence=1.0, source_rn=r.figure
+                    ),
+                )
+                for r in numerals
+            ],
+            end,
+        )
+    else:
+        reduced = score.chordify().flatten().getElementsByClass(m21.chord.Chord)
+        merged, last = [], None
+        for c in reduced:
+            key = tuple(sorted({p.pitchClass for p in c.pitches}))
+            if key and key != last:
+                merged.append(c)
+                last = key
+        chords = _with_ends(
+            [
+                (float(c.offset), lambda a, b, c=c: _chord(c, a, b, confidence=0.5))
+                for c in merged
+            ],
+            end,
+        )
+
+    # melody
+    parts = list(getattr(score, "parts", [])) or [score]
+    tracks = {
+        str(p.partName or p.id or f"part{i}"): _notes(p) for i, p in enumerate(parts)
+    }
+    tracks = {k: v for k, v in tracks.items() if v}
+    if not tracks:
+        notes: tuple = ()
+        melody_conf = 0.0
+    else:
+        name, melody_conf = infer.melody_track(tracks)
+        notes = tuple(
+            Note(n.onset, n.offset, n.pitch, confidence=melody_conf)
+            for n in infer.skyline(tracks[name])
+        )
+
+    # key
+    keys = []
+    for k in flat.getElementsByClass(m21.key.Key):
+        mode = "aeolian" if k.mode == "minor" else "ionian"
+        keys.append(
+            KeyRegion(
+                float(k.getOffsetInHierarchy(score)),
+                k.tonic.pitchClass,
+                Scale.named(mode),
+            )
+        )
+    everything = [n for v in tracks.values() for n in v]
+    if not keys:
+        found = infer.find_key(
+            everything or [Note(c.onset, c.offset, 60 + c.root_pc) for c in chords]
+        )
+        for ks in flat.getElementsByClass(m21.key.KeySignature):
+            major = ks.asKey("major").tonic.pitchClass
+            if found is not None and found.tonic_pc in (major, (major + 9) % 12):
+                keys.append(found)  # the signature's major or its relative minor
+            else:
+                keys.append(KeyRegion(0.0, major, Scale.named("major"), confidence=0.5))
+            break
+        else:
+            if found is not None:
+                keys.append(found)
+
+    meters = tuple(
+        MeterRegion(
+            float(ts.getOffsetInHierarchy(score)), float(ts.barDuration.quarterLength)
+        )
+        for ts in flat.getElementsByClass(m21.meter.TimeSignature)
+    ) or (MeterRegion(0.0, 4, 4),)
+    return LeadSheet(
+        notes=notes,
+        chords=tuple(chords),
+        keys=tuple(keys),
+        meters=meters,
+        meta={"source": "music21", **(meta or {})},
+    )
+
+
+def read(source: Union[str, Path], **kwargs) -> LeadSheet:
+    """A lead sheet from a file music21 can parse (MusicXML, ABC, MIDI, RomanText, kern)."""
+    return from_score(parse(source, **kwargs), meta={"id": Path(str(source)).name})
