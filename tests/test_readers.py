@@ -178,3 +178,48 @@ def test_midi_write_then_read_back(tmp_path):
     back = lc.cast(path)
     assert [n.pitch for n in back.notes] == [n.pitch for n in s.notes]
     assert all(c.confidence == 0.5 for c in back.chords)  # inferred by reduction
+
+
+def test_humdrum_ties_graces_pickup_and_labels():
+    text = "\n".join(
+        [
+            "**harm\t**kern",
+            "*M4/4\t*M4/4",
+            "*C:\t*c:",
+            "1r\t1r",  # a pickup bar before =1
+            "=1\t=1",
+            "*>Letter>A\t*>Letter>A",
+            "*>Label>Verse\t*>Label>Verse",
+            "2i\t[2c",  # a tie start carries its duration
+            ".\t8qd",  # a grace note takes no time
+            "2V\t2c]",
+            "=2\t=2",
+            "1i\t1e-",
+            "=3\t=3",
+            "*-\t*-",
+        ]
+    )
+    s = humdrum.read(text)
+    assert [(n.onset, n.offset, n.pitch) for n in s.notes] == [
+        (4.0, 8.0, 60),
+        (8.0, 12.0, 63),
+    ]
+    assert [(c.onset, c.source_rn) for c in s.chords] == [
+        (4.0, "i"),
+        (6.0, "V"),
+        (8.0, "i"),
+    ]
+    assert (
+        s.bar_beat(4.0) == (1, 1.0)
+        and s.bar_beat(8.0) == (2, 1.0)
+        and s.bar_beat(0)[0] == 0
+    )
+    assert [x.label for x in s.sections] == ["Verse"]
+    assert s.keys[0].scale.name == "aeolian" and s.keys[0].mode_source == "annotated"
+
+
+def test_humdrum_dotted_timebase_and_missing_path():
+    s = humdrum.read("**kern\n*tb4.\n4c\n4d\n*-\n")
+    assert [n.onset for n in s.notes] == [0.0, 1.5]
+    with pytest.raises(FileNotFoundError):
+        humdrum.read("no/such/file.hum")
