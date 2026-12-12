@@ -14,8 +14,8 @@ it (a dict, or the path of its ``.hooktheory.json``): the raw functional annotat
   degrees (octaves counted from the tonic, as the format does), applied chords built in
   the major scale of their target, suspensions, added and omitted tones applied.
 
-Times are beats from 0 (the raw format counts from 1). Bars of 6, 9 or 12 beats are
-compound meters counted in eighths (``MeterRegion(beat_unit=8, pulse=3)``).
+Times are beats from 0 (the raw format counts from 1). Meters are as the source states
+them (the raw ``beatUnit`` 1 is a quarter note).
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from leadchart.model import (
     Scale,
     Section,
     pitch_class,
+    stacking_order,
 )
 
 KIND = "hooktheory_json"
@@ -106,10 +107,11 @@ def _functional(raw_chord: dict, scale: Sequence[int]) -> dict:
     return extras
 
 
-def _meter(onset: float, beats: float) -> MeterRegion:
-    if beats in (6, 9, 12):
+def _meter(onset: float, beats: float, beat_unit: int = 4) -> MeterRegion:
+    """The source's meter as stated; compound (pulse 3) only when it says eighths."""
+    if beat_unit == 8 and beats in (6, 9, 12):
         return MeterRegion(onset, beats, 8, pulse=3)
-    return MeterRegion(onset, beats, 4)
+    return MeterRegion(onset, beats, beat_unit)
 
 
 def _modified(tones: Sequence[int], c: dict) -> Tuple[int, ...]:
@@ -124,6 +126,13 @@ def _modified(tones: Sequence[int], c: dict) -> Tuple[int, ...]:
         step = {2: 2, 4: 5, 6: 9, 9: 2, 11: 5, 13: 9}.get(int(a))
         if step is not None:
             t.append(step)
+    for alt in c.get("alterations") or ():
+        alt = str(alt)
+        moves = {"b5": (7, 6), "#5": (7, 8)}
+        if alt in moves:
+            t = [moves[alt][1] if x == moves[alt][0] else x for x in t]
+        elif alt in ("b9", "#9", "#11", "b13"):
+            t.append({"b9": 1, "#9": 3, "#11": 6, "b13": 8}[alt])
     for o in c.get("omits") or ():
         t = [x for x in t if x not in {3: (3, 4), 5: (6, 7, 8)}.get(int(o), ())]
     out = []
@@ -179,7 +188,8 @@ def from_simplified(rec: dict) -> LeadSheet:
         for k in ann.get("keys") or ()
     )
     meters = tuple(
-        _meter(float(m["beat"]), m["beats_per_bar"]) for m in ann.get("meters") or ()
+        _meter(float(m["beat"]), m["beats_per_bar"], m.get("beat_unit", 4))
+        for m in ann.get("meters") or ()
     ) or (MeterRegion(0.0, 4, 4),)
     notes = tuple(
         Note(
@@ -297,7 +307,7 @@ def from_raw(rec: dict) -> LeadSheet:
                 root_pc=root_pc,
                 pcs=tones,
                 inversion=inv,
-                bass_pc=(root_pc + tones[inv % len(tones)]) % 12,
+                bass_pc=(root_pc + stacking_order(tones)[inv % len(tones)]) % 12,
                 **_functional(c, k.scale.pcs),
             )
         )

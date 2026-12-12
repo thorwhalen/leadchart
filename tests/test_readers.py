@@ -111,7 +111,7 @@ def test_hooktheory_raw_octaves_suspensions_and_compound_meter():
     assert [n.pitch for n in s.notes] == [61, 66, 73]  # C#4 F#4 C#5: no octave wrap
     assert [s.roman(c) for c in s.chords] == ["V7sus4", "I6"]
     assert s.chords[1].bass == 10  # first inversion: the third (A#), not the ninth
-    assert (s.meters[0].beat_unit, s.meters[0].pulse) == (8, 3)
+    assert (s.meters[0].beat_unit, s.meters[0].pulse) == (4, 1.0)  # as stated
 
 
 HUM = """!!!OTL: Test Song
@@ -185,7 +185,7 @@ def test_humdrum_ties_graces_pickup_and_labels():
         [
             "**harm\t**kern",
             "*M4/4\t*M4/4",
-            "*C:\t*c:",
+            "*c:\t*c:",
             "1r\t1r",  # a pickup bar before =1
             "=1\t=1",
             "*>Letter>A\t*>Letter>A",

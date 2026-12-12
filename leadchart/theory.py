@@ -339,7 +339,7 @@ def roman_numeral(
     else:
         suffix = seventh + ("add6" if sev == "6" else "")
     inv = ""
-    if inversion and q not in ("sus2", "sus4", "5"):
+    if inversion and q not in ("sus2", "sus4", "5") and sev != "6":
         has_seventh = sev in ("b7", "maj7", "bb7")
         figures = ("", "65", "43", "42") if has_seventh else ("", "6", "64", "64")
         inv = figures[inversion] if 0 <= inversion < len(figures) else ""

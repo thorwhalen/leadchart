@@ -171,8 +171,24 @@ _INVERSION = {"b": 1, "c": 2, "d": 3}
 
 
 def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
-    """Major or minor at a known tonic, from the pitch content of ``[onset, offset)``."""
+    """Major or minor at a known tonic, for ``[onset, offset)``.
+
+    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration);
+    otherwise the pitch content's fit to the major and minor key profiles.
+    """
     from leadchart.infer import PROFILES, _corr
+
+    major_t = minor_t = 0.0
+    for o, e, root, pcs, *_ in chords:
+        if root == tonic and o < offset and e > onset:
+            span = float(min(e, offset) - max(o, onset))
+            if 4 in pcs:
+                major_t += span
+            elif 3 in pcs:
+                minor_t += span
+    if major_t + minor_t > 0:
+        name = "ionian" if major_t >= minor_t else "aeolian"
+        return Scale.named(name), round(max(major_t, minor_t) / (major_t + minor_t), 3)
 
     hist = [0.0] * 12
     for o, e, p, *_ in notes:
@@ -193,9 +209,7 @@ def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
 
 
 def _looks_like_path(text: str) -> bool:
-    return "\n" not in text and (
-        "/" in text or "\\" in text or text.lower().endswith((".hum", ".krn", ".harm"))
-    )
+    return "\n" not in text and "\t" not in text  # Humdrum text has tabs or newlines
 
 
 def read(
@@ -238,16 +252,18 @@ def read(
 
     spines: List[str] = []
     kern = harm = harte = stamp = []
-    primary = 0  # the spine whose key and meter count (the melody's)
+    key_spine = (
+        0  # the spine whose key counts: the chosen **harm (numerals are read in it)
+    )
     t = Fraction(0)
     tb: Optional[Fraction] = None
     first_bar: Optional[Fraction] = None
     ends: dict = {}  # spine index -> end time of its current event
-    keys, meters, beat_times = [], [], []
+    key_tracks: dict = {}  # spine -> [(onset, tonic, scale, explicit)]
+    meters, beat_times = [], []
     sections: dict = {}  # onset -> (priority, label)
     notes: List[list] = []  # [onset, offset or None, pitch, has_duration]
     chords: List[list] = []  # [onset, offset or None, root, pcs, bass, rn, inversion]
-    explicit_mode = False
 
     for line in text.splitlines():
         if not line or line.startswith("!"):
@@ -259,7 +275,7 @@ def read(
             harm = [i for i, s in enumerate(spines) if s == "**harm"]
             harte = [i for i, s in enumerate(spines) if s == "**harte"]
             stamp = [i for i, s in enumerate(spines) if s == "**timestamp"]
-            primary = (kern or harm or [0])[0]
+            key_spine = (harm[harm_spine : harm_spine + 1] or harm or kern or [0])[0]
             continue
         if line.startswith("*"):
             for i, tok in enumerate(fields):
@@ -272,21 +288,22 @@ def read(
                         for r, p in enumerate(_SECTION_PRIORITY)
                         if label.startswith(p)
                     )
-                    label = label.split(">", 1)[1] if ">" in label else label
+                    label = (label.split(">", 1)[1] if ">" in label else label).lstrip(
+                        ">"
+                    )
                     if t not in sections or rank < sections[t][0]:
                         sections[t] = (rank, label)
                 elif m := _KEY.match(tok):
-                    # the melody's spine wins; another spine's key only fills a gap
-                    if i != primary and any(k[0] == t for k in keys):
-                        continue
                     tonic, scale = _key(m)
-                    explicit_mode |= m.group(1).islower() or bool(m.group(3))
-                    keys = [k for k in keys if k[0] != t] + [(t, tonic, scale)]
-                elif i != primary:
-                    continue
-                elif m := _METER.match(tok):
+                    explicit = m.group(1).islower() or bool(m.group(3) or m.group(4))
+                    track = [k for k in key_tracks.get(i, []) if k[0] != t]
+                    key_tracks[i] = track + [(t, tonic, scale, explicit)]
+                elif m := _METER.match(
+                    tok
+                ):  # any spine (Billboard writes some on harm only)
                     num, den = int(m.group(1)), int(m.group(2))
-                    meters = [x for x in meters if x[0] != t] + [(t, num, den)]
+                    if not any(x[0] == t for x in meters):
+                        meters.append((t, num, den))
             continue
         if line.startswith("="):
             if first_bar is None:
@@ -298,11 +315,17 @@ def read(
             fields[idx[j]] if len(idx) > j and idx[j] < len(fields) else "."
         )  # noqa: E731
 
+        grace = any(  # a row holding a grace note takes no time
+            spines[i] == "**kern" and ("q" in tok or "Q" in tok)
+            for i, tok in enumerate(fields)
+            if i < len(spines)
+        )
         started = False
         for i, tok in enumerate(fields):  # every spine's durations shape the grid
             if (
                 tok not in (".", "")
-                and "q" not in tok
+                and not (spines[i] == "**kern" and ("q" in tok or "Q" in tok))
+                and i < len(spines)
                 and spines[i] in ("**kern", "**harm", "**recip")
             ):
                 d = recip_duration(tok)
@@ -311,7 +334,7 @@ def read(
                     started = True
 
         k_tok = get(kern)
-        if k_tok not in (".", "") and "q" not in k_tok:
+        if k_tok not in (".", "") and not grace:
             d = recip_duration(k_tok)
             if notes and notes[-1][1] is None:
                 notes[-1][1] = t
@@ -334,7 +357,8 @@ def read(
             d = recip_duration(h_tok) if h_tok not in (".", "") else None
             if chords and chords[-1][1] is None:
                 chords[-1][1] = t
-            tonic = keys[-1][1] if keys else 0
+            track = key_tracks.get(key_spine) or next(iter(key_tracks.values()), [])
+            tonic = track[-1][1] if track else 0
             parsed = _harte_chord(x_tok) if x_tok not in (".", "") else None
             rn = re.sub(r"^[\d.%]+", "", h_tok).rstrip(";") if h_tok != "." else ""
             if parsed is None and rn and not _is_rest(h_tok):
@@ -352,7 +376,7 @@ def read(
 
         if tb:
             t += tb
-        elif started:
+        elif started and not grace:
             pending = [e for e in ends.values() if e > t]
             t = min(pending) if pending else t
         # a row that starts nothing with a duration (grace notes only) takes no time
@@ -372,7 +396,9 @@ def read(
             if Fraction(4 * n, d).denominator != 1
             else int(Fraction(4 * n, d)),
             4,
-            pulse=1.5 if d == 8 and n % 3 == 0 and n > 3 else 1.0,
+            pulse=3 * 4 / d
+            if (n in (6, 9, 12) and d in (4, 8, 16)) or (n, d) == (3, 8)
+            else 1.0,
         )
         for o, n, d in meters
     ) or (MeterRegion(float(first_bar), 4, 4),)
@@ -393,11 +419,28 @@ def read(
     if capped:
         meta["note_offsets"] = "next_onset"
 
+    # one spine's key track (the numerals'), so analysts' key changes never mix; a
+    # tonic-only key takes the mode another spine names for the same tonic and time
+    keys = key_tracks.get(key_spine) or next(
+        (key_tracks[i] for i in sorted(key_tracks) if key_tracks[i]), []
+    )
+    others = [k for i, tr in key_tracks.items() if tr is not keys for k in tr]
+    enriched = []
+    for o, tonic, scale, explicit in keys:
+        if not explicit:
+            named = next(
+                (k for k in others if k[0] == o and k[1] == tonic and k[3]), None
+            )
+            if named is not None:
+                scale, explicit = named[2], True
+        enriched.append((o, tonic, scale, explicit))
+    keys = enriched
+    explicit_mode = any(k[3] for k in keys)
     use_case = mode == "case" or (mode == "auto" and explicit_mode)
     bounds = [o for o, *_ in keys[1:]] + [end]
     keys_t = []
-    for (o, tonic, scale), e in zip(keys, bounds):
-        if use_case:
+    for (o, tonic, scale, explicit), e in zip(keys, bounds):
+        if use_case or explicit:
             keys_t.append(KeyRegion(float(o), tonic, scale))
         else:
             scale, conf = _infer_mode(tonic, notes, chords, o, e)

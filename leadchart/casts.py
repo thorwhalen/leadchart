@@ -96,6 +96,9 @@ register_kind("abc_path", _suffix(".abc"), priority=10)
 register_kind("midi_path", _suffix(".mid", ".midi"), priority=10)
 register_kind("romantext_path", _suffix(".rntxt"), priority=10)
 register_kind(
+    "midi_bytes", lambda x: isinstance(x, bytes) and x[:4] == b"MThd", priority=50
+)
+register_kind(
     "music21_score", lambda x: type(x).__module__.startswith("music21"), priority=5
 )
 
