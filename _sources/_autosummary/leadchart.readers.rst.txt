@@ -1,0 +1,15 @@
+leadchart.readers
+=================
+
+.. automodule:: leadchart.readers
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   hooktheory
+   humdrum
+   music21_reader

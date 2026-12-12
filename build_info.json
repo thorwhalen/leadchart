@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-12T23:17:43Z",
+  "package": {
+    "name": "leadchart",
+    "version": "0.0.1",
+    "display_name": "leadchart",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
+    "short_commit": "f9024f6",
+    "branch": "main",
+    "tags": [],
+    "dirty": false,
+    "remote_url": "https://github.com/thorwhalen/leadchart",
+    "commit_url": "https://github.com/thorwhalen/leadchart/commit/f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "thorwhalen/leadchart",
+    "sha": "f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
+    "sha_in_history": true,
+    "ref": "refs/heads/main",
+    "ref_name": "main",
+    "run_id": "49039127450",
+    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/49039127450",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "furo",
+    "accent": "#7b3a7f",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 11,
+    "objects_documented": 118
+  },
+  "pypi": {
+    "checked": true,
+    "latest": null,
+    "relation": "unknown",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout f9024f66aeb0bbc8964bba9d674f1fca5b098b0f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": true,
+    "notes": []
+  }
+}

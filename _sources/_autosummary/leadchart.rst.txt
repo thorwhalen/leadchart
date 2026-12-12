@@ -1,0 +1,41 @@
+﻿leadchart
+=========
+
+.. automodule:: leadchart
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      pitch_class
+      cast
+      kind_of
+      make_graph
+      kinds
+      register_kind
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      LeadSheet
+      Note
+      Chord
+      KeyRegion
+      MeterRegion
+      Scale
+      Section
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   theory
+   infer
+   casts
+   model
+   readers
+   writers

@@ -1,0 +1,932 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="alternate" type="text/markdown" href="leadchart.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+<link rel="alternate" type="text/markdown" href="leadchart.html.md">
+<link rel="describedby" href="llms.txt"><link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="leadchart.theory" href="leadchart.theory.html"><link rel="prev" title="API reference" href="../api.html">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>leadchart - leadchart</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  --color-brand-primary: #7b3a7f;
+  --color-brand-content: #7b3a7f;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #e19ae5;
+  --color-brand-content: #e19ae5;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #e19ae5;
+  --color-brand-content: #e19ae5;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">leadchart</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">leadchart</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../api.html">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current has-children current-page"><a class="current reference internal" href="#">leadchart</a><input aria-label="Toggle navigation of leadchart" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="leadchart.theory.html">leadchart.theory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="leadchart.infer.html">leadchart.infer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="leadchart.casts.html">leadchart.casts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="leadchart.model.html">leadchart.model</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="leadchart.readers.html">leadchart.readers</a><input aria-label="Toggle navigation of leadchart.readers" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="leadchart.readers.hooktheory.html">leadchart.readers.hooktheory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="leadchart.readers.humdrum.html">leadchart.readers.humdrum</a></li>
+<li class="toctree-l4"><a class="reference internal" href="leadchart.readers.music21_reader.html">leadchart.readers.music21_reader</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="leadchart.writers.html">leadchart.writers</a><input aria-label="Toggle navigation of leadchart.writers" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="leadchart.writers.midi.html">leadchart.writers.midi</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/_autosummary/leadchart.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-leadchart">
+<span id="leadchart"></span><h1>leadchart<a class="headerlink" href="#module-leadchart" title="Link to this heading">¶</a></h1>
+<p>leadchart: one lead-sheet model for melody-over-harmony analysis, and casts to it.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">leadchart</span><span class="w"> </span><span class="kn">import</span> <span class="n">LeadSheet</span><span class="p">,</span> <span class="n">Note</span><span class="p">,</span> <span class="n">Chord</span><span class="p">,</span> <span class="n">KeyRegion</span><span class="p">,</span> <span class="n">Scale</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sheet</span> <span class="o">=</span> <span class="n">LeadSheet</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">keys</span><span class="o">=</span><span class="p">(</span><span class="n">KeyRegion</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">tonic_pc</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">Scale</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="s2">"major"</span><span class="p">)),),</span>
+<span class="gp">... </span>    <span class="n">chords</span><span class="o">=</span><span class="p">(</span><span class="n">Chord</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">root_pc</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">pcs</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),),</span>
+<span class="gp">... </span>    <span class="n">notes</span><span class="o">=</span><span class="p">(</span><span class="n">Note</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">pitch</span><span class="o">=</span><span class="mi">69</span><span class="p">),),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sheet</span><span class="o">.</span><span class="n">scale_degree</span><span class="p">(</span><span class="n">sheet</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">sheet</span><span class="o">.</span><span class="n">roman</span><span class="p">(</span><span class="n">sheet</span><span class="o">.</span><span class="n">chords</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="go">('6', 'IV')</span>
+</pre></div>
+</div>
+<p>Read any supported format with <a class="reference internal" href="#leadchart.cast" title="leadchart.cast"><code class="xref py py-func docutils literal notranslate"><span class="pre">cast()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">cast(path)</span></code> returns a lead sheet), or
+a specific reader from <a class="reference internal" href="leadchart.readers.html#module-leadchart.readers" title="leadchart.readers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">leadchart.readers</span></code></a>.</p>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.pitch_class" title="leadchart.pitch_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pitch_class</span></code></a>(name)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;F#&quot;</span></code> -&gt; 6 (also <code class="docutils literal notranslate"><span class="pre">Gb</span></code>, <code class="docutils literal notranslate"><span class="pre">E#</span></code>, <code class="docutils literal notranslate"><span class="pre">Cb</span></code>...).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.cast" title="leadchart.cast"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cast</span></code></a>(obj[, to_kind, from_kind, graph])</p></td>
+<td><p>Cast <code class="docutils literal notranslate"><span class="pre">obj</span></code> to <code class="docutils literal notranslate"><span class="pre">to_kind</span></code> (default: a lead sheet) along the cheapest path.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.kind_of" title="leadchart.kind_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kind_of</span></code></a>(obj)</p></td>
+<td><p>The kind of <code class="docutils literal notranslate"><span class="pre">obj</span></code>: the highest-priority detector that accepts it.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.make_graph" title="leadchart.make_graph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_graph</span></code></a>()</p></td>
+<td><p>A fresh cast graph with every registered kind and every edge whose codec is installed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.kinds" title="leadchart.kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kinds</span></code></a>()</p></td>
+<td><p>The registered kinds.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.register_kind" title="leadchart.register_kind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_kind</span></code></a>(kind, detect, *[, priority])</p></td>
+<td><p>Make <a class="reference internal" href="#leadchart.kind_of" title="leadchart.kind_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">kind_of()</span></code></a> recognise <code class="docutils literal notranslate"><span class="pre">kind</span></code> (and add it to graphs made afterwards).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.LeadSheet" title="leadchart.LeadSheet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LeadSheet</span></code></a>([notes, chords, keys, meters, ...])</p></td>
+<td><p>A lead sheet: everything beat-timed, sorted by onset.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.Note" title="leadchart.Note"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Note</span></code></a>(onset, offset, pitch[, confidence])</p></td>
+<td><p>A melody note.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.Chord" title="leadchart.Chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Chord</span></code></a>(onset, offset, root_pc, pcs[, ...])</p></td>
+<td><p>A chord: absolute root, tones as semitones above the root, bass, and provenance.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.KeyRegion" title="leadchart.KeyRegion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeyRegion</span></code></a>(onset, tonic_pc, scale[, ...])</p></td>
+<td><p>From <code class="docutils literal notranslate"><span class="pre">onset</span></code> on, the tonic is <code class="docutils literal notranslate"><span class="pre">tonic_pc</span></code> and the scale is <code class="docutils literal notranslate"><span class="pre">scale</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.MeterRegion" title="leadchart.MeterRegion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MeterRegion</span></code></a>(onset, beats_per_bar[, ...])</p></td>
+<td><p>From <code class="docutils literal notranslate"><span class="pre">onset</span></code> on, bars have <code class="docutils literal notranslate"><span class="pre">beats_per_bar</span></code> beats of <code class="docutils literal notranslate"><span class="pre">beat_unit</span></code> (4 = quarter).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.Scale" title="leadchart.Scale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Scale</span></code></a>(pcs[, name])</p></td>
+<td><p>A scale: its semitone offsets above the tonic, and a name when it is a known one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.Section" title="leadchart.Section"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Section</span></code></a>(onset, offset, label)</p></td>
+<td><p>A labelled span: <code class="docutils literal notranslate"><span class="pre">Verse</span></code>, <code class="docutils literal notranslate"><span class="pre">Chorus</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.Chord">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">Chord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root_pc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pcs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inversion</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bass_pc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_rn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">applied</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">borrowed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extensions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Chord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Chord" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A chord: absolute root, tones as semitones above the root, bass, and provenance.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.root_pc">
+<span class="sig-name descname"><span class="pre">root_pc</span></span><a class="headerlink" href="#leadchart.Chord.root_pc" title="Link to this definition">¶</a></dt>
+<dd><p>The root’s pitch class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.pcs">
+<span class="sig-name descname"><span class="pre">pcs</span></span><a class="headerlink" href="#leadchart.Chord.pcs" title="Link to this definition">¶</a></dt>
+<dd><p>Chord tones as semitones above the root, root position (<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4,</span> <span class="pre">7,</span> <span class="pre">10)</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.inversion">
+<span class="sig-name descname"><span class="pre">inversion</span></span><a class="headerlink" href="#leadchart.Chord.inversion" title="Link to this definition">¶</a></dt>
+<dd><p>0 root position, 1 first inversion…</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.bass_pc">
+<span class="sig-name descname"><span class="pre">bass_pc</span></span><a class="headerlink" href="#leadchart.Chord.bass_pc" title="Link to this definition">¶</a></dt>
+<dd><p>The sounding bass (<code class="docutils literal notranslate"><span class="pre">None</span></code>: implied by <code class="docutils literal notranslate"><span class="pre">inversion</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.symbol">
+<span class="sig-name descname"><span class="pre">symbol</span></span><a class="headerlink" href="#leadchart.Chord.symbol" title="Link to this definition">¶</a></dt>
+<dd><p>The source’s chord symbol, if any (<code class="docutils literal notranslate"><span class="pre">&quot;G7/B&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.source_rn">
+<span class="sig-name descname"><span class="pre">source_rn</span></span><a class="headerlink" href="#leadchart.Chord.source_rn" title="Link to this definition">¶</a></dt>
+<dd><p>The source’s own Roman numeral, if any.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.applied">
+<span class="sig-name descname"><span class="pre">applied</span></span><a class="headerlink" href="#leadchart.Chord.applied" title="Link to this definition">¶</a></dt>
+<dd><p>For an applied (secondary) chord, the numeral it tonicises (<code class="docutils literal notranslate"><span class="pre">&quot;V&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.borrowed">
+<span class="sig-name descname"><span class="pre">borrowed</span></span><a class="headerlink" href="#leadchart.Chord.borrowed" title="Link to this definition">¶</a></dt>
+<dd><p>The scale the chord is borrowed from, if the source says.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.Chord.extensions">
+<span class="sig-name descname"><span class="pre">extensions</span></span><a class="headerlink" href="#leadchart.Chord.extensions" title="Link to this definition">¶</a></dt>
+<dd><p>Stated extensions and alterations (<code class="docutils literal notranslate"><span class="pre">(&quot;9&quot;,)</span></code>, <code class="docutils literal notranslate"><span class="pre">(&quot;b13&quot;,)</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="leadchart.Chord.bass">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#leadchart.Chord.bass" title="Link to this definition">¶</a></dt>
+<dd><p>The bass pitch class (from <code class="docutils literal notranslate"><span class="pre">bass_pc</span></code> or the inversion).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.KeyRegion">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">KeyRegion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tonic_pc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'annotated'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#KeyRegion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.KeyRegion" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>From <code class="docutils literal notranslate"><span class="pre">onset</span></code> on, the tonic is <code class="docutils literal notranslate"><span class="pre">tonic_pc</span></code> and the scale is <code class="docutils literal notranslate"><span class="pre">scale</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mode_source</span></code> says where the scale came from: <code class="docutils literal notranslate"><span class="pre">&quot;annotated&quot;</span></code> (the source states
+it), <code class="docutils literal notranslate"><span class="pre">&quot;inferred&quot;</span></code> (the source names only the tonic; the scale was inferred, with
+<code class="docutils literal notranslate"><span class="pre">confidence</span></code>) or <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> (assumed major).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.LeadSheet">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">LeadSheet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(MeterRegion(onset=0,</span> <span class="pre">beats_per_bar=4,</span> <span class="pre">beat_unit=4,</span> <span class="pre">pulse=1.0),)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beat_times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A lead sheet: everything beat-timed, sorted by onset.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.notes">
+<span class="sig-name descname"><span class="pre">notes</span></span><a class="headerlink" href="#leadchart.LeadSheet.notes" title="Link to this definition">¶</a></dt>
+<dd><p>The melody.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Note" title="leadchart.model.Note"><code class="xref py py-class docutils literal notranslate"><span class="pre">Note</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.chords">
+<span class="sig-name descname"><span class="pre">chords</span></span><a class="headerlink" href="#leadchart.LeadSheet.chords" title="Link to this definition">¶</a></dt>
+<dd><p>The harmony.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Chord" title="leadchart.model.Chord"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chord</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.keys">
+<span class="sig-name descname"><span class="pre">keys</span></span><a class="headerlink" href="#leadchart.LeadSheet.keys" title="Link to this definition">¶</a></dt>
+<dd><p>Key regions (local keys); the first applies from the start.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.KeyRegion" title="leadchart.model.KeyRegion"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeyRegion</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.meters">
+<span class="sig-name descname"><span class="pre">meters</span></span><a class="headerlink" href="#leadchart.LeadSheet.meters" title="Link to this definition">¶</a></dt>
+<dd><p>Meter regions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.MeterRegion" title="leadchart.model.MeterRegion"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeterRegion</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.sections">
+<span class="sig-name descname"><span class="pre">sections</span></span><a class="headerlink" href="#leadchart.LeadSheet.sections" title="Link to this definition">¶</a></dt>
+<dd><p>Labelled spans.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Section" title="leadchart.model.Section"><code class="xref py py-class docutils literal notranslate"><span class="pre">Section</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.beat_times">
+<span class="sig-name descname"><span class="pre">beat_times</span></span><a class="headerlink" href="#leadchart.LeadSheet.beat_times" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(beat,</span> <span class="pre">seconds)</span></code> anchors of an audio alignment, if any.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.meta">
+<span class="sig-name descname"><span class="pre">meta</span></span><a class="headerlink" href="#leadchart.LeadSheet.meta" title="Link to this definition">¶</a></dt>
+<dd><p>Provenance and anything else: <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">artist</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">id</span></code>,
+<code class="docutils literal notranslate"><span class="pre">license</span></code>, <code class="docutils literal notranslate"><span class="pre">section</span></code>, <code class="docutils literal notranslate"><span class="pre">youtube_id</span></code>, <code class="docutils literal notranslate"><span class="pre">pitch_octave</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;nominal&quot;</span></code>
+when the source only has relative octaves)…</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.bar_beat">
+<span class="sig-name descname"><span class="pre">bar_beat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.bar_beat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.bar_beat" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(bar,</span> <span class="pre">beat</span> <span class="pre">in</span> <span class="pre">bar)</span></code>, both counted from 1, at beat <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.chord_at">
+<span class="sig-name descname"><span class="pre">chord_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.chord_at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.chord_at" title="Link to this definition">¶</a></dt>
+<dd><p>The chord sounding at beat <code class="docutils literal notranslate"><span class="pre">t</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> between chords).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Chord" title="leadchart.model.Chord"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chord</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.from_dict">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.from_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.from_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Inverse of <a class="reference internal" href="#leadchart.LeadSheet.to_dict" title="leadchart.LeadSheet.to_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dict()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="leadchart.model.html#leadchart.model.LeadSheet" title="leadchart.model.LeadSheet"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadSheet</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.key_at">
+<span class="sig-name descname"><span class="pre">key_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.key_at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.key_at" title="Link to this definition">¶</a></dt>
+<dd><p>The key region in force at beat <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.KeyRegion" title="leadchart.model.KeyRegion"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeyRegion</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.meter_at">
+<span class="sig-name descname"><span class="pre">meter_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.meter_at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.meter_at" title="Link to this definition">¶</a></dt>
+<dd><p>The meter in force at beat <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="leadchart.model.html#leadchart.model.MeterRegion" title="leadchart.model.MeterRegion"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeterRegion</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.roman">
+<span class="sig-name descname"><span class="pre">roman</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chord</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.roman"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.roman" title="Link to this definition">¶</a></dt>
+<dd><p>The chord’s major-referenced Roman numeral in its local key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.scale_degree">
+<span class="sig-name descname"><span class="pre">scale_degree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">note</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.scale_degree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.scale_degree" title="Link to this definition">¶</a></dt>
+<dd><p>The note’s scale-degree label in its local key (major-referenced by default).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.seconds">
+<span class="sig-name descname"><span class="pre">seconds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.seconds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.seconds" title="Link to this definition">¶</a></dt>
+<dd><p>Audio time of beat <code class="docutils literal notranslate"><span class="pre">t</span></code> by linear interpolation of <code class="docutils literal notranslate"><span class="pre">beat_times</span></code> (or None).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.section_at">
+<span class="sig-name descname"><span class="pre">section_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.section_at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.section_at" title="Link to this definition">¶</a></dt>
+<dd><p>The section containing beat <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Section" title="leadchart.model.Section"><code class="xref py py-class docutils literal notranslate"><span class="pre">Section</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.LeadSheet.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#LeadSheet.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.LeadSheet.to_dict" title="Link to this definition">¶</a></dt>
+<dd><p>A JSON-ready dict (lists, numbers, strings).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.MeterRegion">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">MeterRegion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beats_per_bar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beat_unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pulse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#MeterRegion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.MeterRegion" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>From <code class="docutils literal notranslate"><span class="pre">onset</span></code> on, bars have <code class="docutils literal notranslate"><span class="pre">beats_per_bar</span></code> beats of <code class="docutils literal notranslate"><span class="pre">beat_unit</span></code> (4 = quarter).</p>
+<p><code class="docutils literal notranslate"><span class="pre">pulse</span></code> is the felt beat in beats: 1 in simple meters, 3 in 6/8 counted in
+eighths, 1.5 in 6/8 counted in quarters. Metric position is measured in pulses.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.Note">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">Note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pitch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Note"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Note" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A melody note. <code class="docutils literal notranslate"><span class="pre">pitch</span></code> is a MIDI number (its octave may be nominal, see meta).</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="leadchart.Note.pc">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#leadchart.Note.pc" title="Link to this definition">¶</a></dt>
+<dd><p>The note’s pitch class.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.Scale">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">Scale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pcs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Scale"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Scale" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A scale: its semitone offsets above the tonic, and a name when it is a known one.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.Scale.from_steps">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Scale.from_steps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Scale.from_steps" title="Link to this definition">¶</a></dt>
+<dd><p>From successive intervals (<code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">2,</span> <span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">2,</span> <span class="pre">2]</span></code> is major).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="leadchart.model.html#leadchart.model.Scale" title="leadchart.model.Scale"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scale</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="leadchart.Scale.named">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">named</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Scale.named"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Scale.named" title="Link to this definition">¶</a></dt>
+<dd><p>A registry scale by name (<code class="docutils literal notranslate"><span class="pre">&quot;major&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dorian&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;harmonicMinor&quot;</span></code>…).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="leadchart.model.html#leadchart.model.Scale" title="leadchart.model.Scale"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scale</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="leadchart.Section">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">Section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#Section"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.Section" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A labelled span: <code class="docutils literal notranslate"><span class="pre">Verse</span></code>, <code class="docutils literal notranslate"><span class="pre">Chorus</span></code>… as the source names it.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.cast">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">cast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'leadsheet'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/casts.html#cast"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.cast" title="Link to this definition">¶</a></dt>
+<dd><p>Cast <code class="docutils literal notranslate"><span class="pre">obj</span></code> to <code class="docutils literal notranslate"><span class="pre">to_kind</span></code> (default: a lead sheet) along the cheapest path.</p>
+<p><code class="docutils literal notranslate"><span class="pre">from_kind</span></code> defaults to <a class="reference internal" href="#leadchart.kind_of" title="leadchart.kind_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">kind_of()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">context</span></code> is passed to every edge
+(e.g. <code class="docutils literal notranslate"><span class="pre">cast(path,</span> <span class="pre">mode=&quot;case&quot;)</span></code> for the Humdrum reader).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.kind_of">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">kind_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/casts.html#kind_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.kind_of" title="Link to this definition">¶</a></dt>
+<dd><p>The kind of <code class="docutils literal notranslate"><span class="pre">obj</span></code>: the highest-priority detector that accepts it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.kinds">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">kinds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/casts.html#kinds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.kinds" title="Link to this definition">¶</a></dt>
+<dd><p>The registered kinds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.make_graph">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">make_graph</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/casts.html#make_graph"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.make_graph" title="Link to this definition">¶</a></dt>
+<dd><p>A fresh cast graph with every registered kind and every edge whose codec is installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformationGraph</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.pitch_class">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">pitch_class</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/model.html#pitch_class"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.pitch_class" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;F#&quot;</span></code> -&gt; 6 (also <code class="docutils literal notranslate"><span class="pre">Gb</span></code>, <code class="docutils literal notranslate"><span class="pre">E#</span></code>, <code class="docutils literal notranslate"><span class="pre">Cb</span></code>…).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.register_kind">
+<span class="sig-prename descclassname"><span class="pre">leadchart.</span></span><span class="sig-name descname"><span class="pre">register_kind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detect</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/casts.html#register_kind"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.register_kind" title="Link to this definition">¶</a></dt>
+<dd><p>Make <a class="reference internal" href="#leadchart.kind_of" title="leadchart.kind_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">kind_of()</span></code></a> recognise <code class="docutils literal notranslate"><span class="pre">kind</span></code> (and add it to graphs made afterwards).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<p class="rubric">Modules</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="leadchart.theory.html#module-leadchart.theory" title="leadchart.theory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">theory</span></code></a></p></td>
+<td><p>Scales, scale degrees and the role of a note over a chord, for any scale.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="leadchart.infer.html#module-leadchart.infer" title="leadchart.infer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">infer</span></code></a></p></td>
+<td><p>Inference for scores without an explicit lead sheet, each result with a confidence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="leadchart.casts.html#module-leadchart.casts" title="leadchart.casts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">casts</span></code></a></p></td>
+<td><p>The format cast graph: kinds and edges on an <code class="docutils literal notranslate"><span class="pre">i2.castgraph.TransformationGraph</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="leadchart.model.html#module-leadchart.model" title="leadchart.model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">model</span></code></a></p></td>
+<td><p>The lead-sheet model: key regions, meter, sections, chords and melody, beat-timed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="leadchart.readers.html#module-leadchart.readers" title="leadchart.readers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">readers</span></code></a></p></td>
+<td><p>Readers from source formats to a <a class="reference internal" href="leadchart.model.html#leadchart.model.LeadSheet" title="leadchart.model.LeadSheet"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadSheet</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="leadchart.writers.html#module-leadchart.writers" title="leadchart.writers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">writers</span></code></a></p></td>
+<td><p>Writers from a <a class="reference internal" href="leadchart.model.html#leadchart.model.LeadSheet" title="leadchart.model.LeadSheet"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadSheet</span></code></a> to other formats.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="leadchart.theory.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">leadchart.theory</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../api.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">API reference</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">leadchart</a><ul>
+<li><a class="reference internal" href="#leadchart.Chord"><code class="docutils literal notranslate"><span class="pre">Chord</span></code></a><ul>
+<li><a class="reference internal" href="#leadchart.Chord.root_pc"><code class="docutils literal notranslate"><span class="pre">Chord.root_pc</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.pcs"><code class="docutils literal notranslate"><span class="pre">Chord.pcs</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.inversion"><code class="docutils literal notranslate"><span class="pre">Chord.inversion</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.bass_pc"><code class="docutils literal notranslate"><span class="pre">Chord.bass_pc</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.symbol"><code class="docutils literal notranslate"><span class="pre">Chord.symbol</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.source_rn"><code class="docutils literal notranslate"><span class="pre">Chord.source_rn</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.applied"><code class="docutils literal notranslate"><span class="pre">Chord.applied</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.borrowed"><code class="docutils literal notranslate"><span class="pre">Chord.borrowed</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.extensions"><code class="docutils literal notranslate"><span class="pre">Chord.extensions</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Chord.bass"><code class="docutils literal notranslate"><span class="pre">Chord.bass</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leadchart.KeyRegion"><code class="docutils literal notranslate"><span class="pre">KeyRegion</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet"><code class="docutils literal notranslate"><span class="pre">LeadSheet</span></code></a><ul>
+<li><a class="reference internal" href="#leadchart.LeadSheet.notes"><code class="docutils literal notranslate"><span class="pre">LeadSheet.notes</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.chords"><code class="docutils literal notranslate"><span class="pre">LeadSheet.chords</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.keys"><code class="docutils literal notranslate"><span class="pre">LeadSheet.keys</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.meters"><code class="docutils literal notranslate"><span class="pre">LeadSheet.meters</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.sections"><code class="docutils literal notranslate"><span class="pre">LeadSheet.sections</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.beat_times"><code class="docutils literal notranslate"><span class="pre">LeadSheet.beat_times</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.meta"><code class="docutils literal notranslate"><span class="pre">LeadSheet.meta</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.bar_beat"><code class="docutils literal notranslate"><span class="pre">LeadSheet.bar_beat()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.chord_at"><code class="docutils literal notranslate"><span class="pre">LeadSheet.chord_at()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.from_dict"><code class="docutils literal notranslate"><span class="pre">LeadSheet.from_dict()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.key_at"><code class="docutils literal notranslate"><span class="pre">LeadSheet.key_at()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.meter_at"><code class="docutils literal notranslate"><span class="pre">LeadSheet.meter_at()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.roman"><code class="docutils literal notranslate"><span class="pre">LeadSheet.roman()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.scale_degree"><code class="docutils literal notranslate"><span class="pre">LeadSheet.scale_degree()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.seconds"><code class="docutils literal notranslate"><span class="pre">LeadSheet.seconds()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.section_at"><code class="docutils literal notranslate"><span class="pre">LeadSheet.section_at()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.LeadSheet.to_dict"><code class="docutils literal notranslate"><span class="pre">LeadSheet.to_dict()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leadchart.MeterRegion"><code class="docutils literal notranslate"><span class="pre">MeterRegion</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Note"><code class="docutils literal notranslate"><span class="pre">Note</span></code></a><ul>
+<li><a class="reference internal" href="#leadchart.Note.pc"><code class="docutils literal notranslate"><span class="pre">Note.pc</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leadchart.Scale"><code class="docutils literal notranslate"><span class="pre">Scale</span></code></a><ul>
+<li><a class="reference internal" href="#leadchart.Scale.from_steps"><code class="docutils literal notranslate"><span class="pre">Scale.from_steps()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.Scale.named"><code class="docutils literal notranslate"><span class="pre">Scale.named()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#leadchart.Section"><code class="docutils literal notranslate"><span class="pre">Section</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.cast"><code class="docutils literal notranslate"><span class="pre">cast()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.kind_of"><code class="docutils literal notranslate"><span class="pre">kind_of()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.kinds"><code class="docutils literal notranslate"><span class="pre">kinds()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.make_graph"><code class="docutils literal notranslate"><span class="pre">make_graph()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.pitch_class"><code class="docutils literal notranslate"><span class="pre">pitch_class()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.register_kind"><code class="docutils literal notranslate"><span class="pre">register_kind()</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=f539c95a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    </body>
+</html>

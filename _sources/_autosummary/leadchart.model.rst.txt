@@ -1,0 +1,25 @@
+leadchart.model
+===============
+
+.. automodule:: leadchart.model
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      pitch_class
+      stacking_order
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Chord
+      KeyRegion
+      LeadSheet
+      MeterRegion
+      Note
+      Scale
+      Section
+   

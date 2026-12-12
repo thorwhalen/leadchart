@@ -1,0 +1,12 @@
+leadchart.writers.midi
+======================
+
+.. automodule:: leadchart.writers.midi
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      to_midi
+   

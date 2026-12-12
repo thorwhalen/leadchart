@@ -1,0 +1,14 @@
+leadchart.readers.music21\_reader
+=================================
+
+.. automodule:: leadchart.readers.music21_reader
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      from_score
+      parse
+      read
+   

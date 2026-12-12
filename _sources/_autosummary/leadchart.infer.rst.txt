@@ -1,0 +1,23 @@
+leadchart.infer
+===============
+
+.. automodule:: leadchart.infer
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      PROFILES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      find_key
+      key_scores
+      local_keys
+      melody_track
+      pc_histogram
+      skyline
+   

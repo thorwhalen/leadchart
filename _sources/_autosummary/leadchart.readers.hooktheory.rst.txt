@@ -1,0 +1,14 @@
+leadchart.readers.hooktheory
+============================
+
+.. automodule:: leadchart.readers.hooktheory
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      from_raw
+      from_simplified
+      read
+   

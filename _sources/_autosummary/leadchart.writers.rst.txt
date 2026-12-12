@@ -1,0 +1,13 @@
+leadchart.writers
+=================
+
+.. automodule:: leadchart.writers
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   midi

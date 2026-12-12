@@ -1,0 +1,14 @@
+leadchart.readers.humdrum
+=========================
+
+.. automodule:: leadchart.readers.humdrum
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      kern_pitch
+      read
+      recip_duration
+   

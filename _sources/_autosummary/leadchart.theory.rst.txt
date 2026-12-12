@@ -1,0 +1,29 @@
+leadchart.theory
+================
+
+.. automodule:: leadchart.theory
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      PENTATONIC_UNION
+      SCALES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      canonical_scale_name
+      chord_quality
+      chord_seventh
+      chord_tone_name
+      note_over_chord
+      numeral_root
+      roman_numeral
+      scale_name_of
+      scale_named
+      sd_label
+      triad_pcs
+   
