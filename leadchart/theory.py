@@ -144,21 +144,6 @@ def sd_label(sd_semi: int, *, tonic: int = 0, reference: Sequence[int] = MAJOR) 
     return "b" * (12 - diff) + str(number)
 
 
-#: Semitones above a chord root -> name when the note is one of the chord's tones.
-_CHORD_TONE_NAMES = {
-    0: "R",
-    1: "b9",
-    2: "9",
-    3: "b3",
-    4: "3",
-    5: "11",
-    6: "b5",
-    7: "5",
-    8: "#5",
-    9: "6",
-    10: "7",
-    11: "7",
-}
 #: Semitones above a chord root -> upper-structure name when the note is not a chord tone.
 _UPPER_NAMES = {
     1: "b9",
@@ -170,35 +155,76 @@ _UPPER_NAMES = {
     7: "5",
     8: "b13",
     9: "13",
-    10: "7",
+    10: "b7",
     11: "7",
 }
 _ALTERED = {"b9", "#9", "#11", "b13"}
+
+
+def chord_tone_name(iv: int, chord: Sequence[int]) -> str:
+    """The name of a chord's tone ``iv`` semitones above its root, in that chord.
+
+    >>> [chord_tone_name(i, (0, 4, 7, 10, 3)) for i in (0, 4, 7, 10, 3)]
+    ['R', '3', '5', 'b7', '#9']
+    >>> chord_tone_name(9, (0, 3, 6, 9)), chord_tone_name(5, (0, 5, 7)), chord_tone_name(11, (0, 4, 7, 11))
+    ('bb7', '4', '7')
+    """
+    t = {c % 12 for c in chord}
+    has_third = bool(t & {3, 4})
+    seventh = bool(t & {10, 11})
+    return {
+        0: "R",
+        1: "b9",
+        2: "9" if has_third else "2",
+        3: "#9" if 4 in t else "b3",
+        4: "3",
+        5: "11" if has_third else "4",
+        6: "#11" if 7 in t else "b5",
+        7: "5",
+        8: "b13" if 7 in t else "#5",
+        9: "bb7" if {3, 6} <= t and not seventh else "13" if seventh else "6",
+        10: "b7",
+        11: "7",
+    }[iv % 12]
 
 
 def note_over_chord(pitch: int, *, root: int, chord: Sequence[int]) -> Tuple[str, str]:
     """``(role, class)`` of a note over a chord (rules version :data:`RULES_VERSION`).
 
     ``chord`` is the chord's tones as semitones above its root (``(0, 4, 7, 10)`` for a
-    dominant seventh). ``class`` is ``chord_tone``, ``tension``, ``avoid`` (a half step
-    above a chord tone, except altered tensions on a dominant) or ``outside`` (an
-    altered tension over a chord that is not a dominant, other than the Lydian ``#11``
-    over a major chord). Whether an ``outside`` note is a blue note of the key is a
-    separate, key-level question.
+    dominant seventh). ``class`` is ``chord_tone``, ``tension``, ``avoid`` or
+    ``outside``, by the chord-scale rules:
+
+    * avoid: a half step above a chord tone (``11`` over major, ``b13`` over minor,
+      ``b9`` over anything but a dominant), and the third over a sus4 chord;
+    * altered tensions (``b9 #9 #11 b13``) are tensions over a dominant (``3`` or
+      ``sus4`` with ``b7``), and outside elsewhere, except the Lydian ``#11`` over a
+      major chord and ``b13`` over a half-diminished chord;
+    * an unstated seventh (``b7`` or ``7`` over a triad) is a tension.
+
+    Whether an ``outside`` note is a blue note of the key is a key-level question.
+
+    >>> note_over_chord(65, root=60, chord=(0, 4, 7)), note_over_chord(70, root=60, chord=(0, 3, 6, 9))
+    (('11', 'avoid'), ('b7', 'avoid'))
+    >>> note_over_chord(64, root=60, chord=(0, 5, 7)), note_over_chord(61, root=60, chord=(0, 5, 7, 10))
+    (('3', 'avoid'), ('b9', 'tension'))
     """
     tones = {c % 12 for c in chord}
     iv = (pitch - root) % 12
     if iv in tones:
-        return _CHORD_TONE_NAMES[iv], "chord_tone"
+        return chord_tone_name(iv, tones), "chord_tone"
     role = _UPPER_NAMES[iv]
     has_major_third = 4 in tones
-    is_dominant = has_major_third and 10 in tones
+    sus4 = 5 in tones and not tones & {3, 4}
+    is_dominant = 10 in tones and (has_major_third or sus4)
     if iv == 3 and not has_major_third:
         role = "b3"  # a minor third over a third-less (sus, power) chord
-    if iv in (10, 11) and not tones & {10, 11}:
-        return role, "tension"  # an unstated seventh
+    if iv == 4 and sus4:
+        return role, "avoid"  # the third against a suspended fourth
     if (iv - 1) % 12 in tones and not (is_dominant and role in _ALTERED):
         return role, "avoid"  # a half step above a chord tone
+    if iv in (10, 11) and not tones & {9, 10, 11}:
+        return role, "tension"  # an unstated seventh
     if role in _ALTERED and not is_dominant:
         if role == "#11" and has_major_third:
             return role, "tension"  # Lydian #11 over a major chord
@@ -261,6 +287,22 @@ _NUMERALS = (
 )
 
 
+def numeral_root(numeral: str) -> int:
+    """Semitones above the tonic of a numeral's root (major-referenced).
+
+    >>> numeral_root("V"), numeral_root("ii"), numeral_root("bVII7"), numeral_root("#iv°7")
+    (7, 2, 10, 6)
+    """
+    import re
+
+    m = re.match(r"^([b#]*)(VII|VI|IV|V|III|II|I)", numeral.upper().replace("B", "b"))
+    if not m:
+        raise ValueError(f"not a Roman numeral: {numeral!r}")
+    acc, roman = m.groups()
+    base = {"I": 0, "II": 2, "III": 4, "IV": 5, "V": 7, "VI": 9, "VII": 11}[roman]
+    return (base + acc.count("#") - acc.count("b")) % 12
+
+
 def roman_numeral(
     root_semi: int,
     chord: Sequence[int],
@@ -270,32 +312,37 @@ def roman_numeral(
 ) -> str:
     """A major-referenced Roman numeral: ``<root><case><suffix><inversion>[/<target>]``.
 
-    ``root_semi`` is the chord root's semitones above the tonic. Case shows the quality
-    of the third; ``°`` diminished, ``ø7`` half-diminished, ``+`` augmented, ``sus``;
-    ``7``/``maj7`` the stated seventh; inversion as figured-bass (``6``, ``64``, ``65``,
-    ``43``, ``42``).
+    ``root_semi`` is the chord root's semitones above the tonic, or above the target's
+    root when ``target`` is given (``V7/V``). Case shows the quality of the third;
+    ``°`` diminished, ``ø7`` half-diminished, ``+`` augmented; ``7``/``maj7`` the stated
+    seventh; ``sus4``/``sus2``/``5``/``add6`` after it; inversion as figured bass
+    (``6``, ``64``, ``65``, ``43``, ``42``; none on sus and power chords).
 
     >>> roman_numeral(7, (0, 4, 7, 10)), roman_numeral(10, (0, 4, 7)), roman_numeral(5, (0, 3, 7))
     ('V7', 'bVII', 'iv')
-    >>> roman_numeral(2, (0, 4, 7, 10), target="V"), roman_numeral(0, (0, 4, 7), inversion=2)
-    ('II7/V', 'I64')
+    >>> roman_numeral(7, (0, 4, 7, 10), target="V"), roman_numeral(0, (0, 4, 7), inversion=2)
+    ('V7/V', 'I64')
+    >>> roman_numeral(7, (0, 5, 7, 10)), roman_numeral(0, (0, 4, 7, 9)), roman_numeral(11, (0, 3, 6, 10), inversion=1)
+    ('V7sus4', 'Iadd6', 'viiø65')
     """
     name = _NUMERALS[root_semi % 12]
     q, sev = chord_quality(chord), chord_seventh(chord)
     if q in ("min", "dim"):
         name = name.lower()
-    suffix = {"dim": "°", "aug": "+", "sus2": "sus2", "sus4": "sus4", "5": "5"}.get(
-        q, ""
-    )
-    if q == "dim" and sev == "b7":
-        suffix = "ø7"
-    elif q == "dim" and sev == "bb7":
-        suffix = "°7"
-    elif sev in ("b7", "maj7"):
-        suffix += "7" if sev == "b7" else "maj7"
-    has_seventh = sev in ("b7", "maj7", "bb7")
-    figures = ("", "65", "43", "42") if has_seventh else ("", "6", "64", "64")
-    inv = figures[inversion] if 0 <= inversion < len(figures) else ""
-    if has_seventh and suffix.endswith("7") and inv:
-        suffix = suffix[:-1]  # V65, not V765
+    seventh = {"b7": "7", "maj7": "maj7"}.get(sev, "")
+    if q == "dim":
+        suffix = "ø7" if sev == "b7" else "°7" if sev == "bb7" else "°" + seventh
+    elif q == "aug":
+        suffix = "+" + seventh
+    elif q in ("sus2", "sus4", "5"):
+        suffix = seventh + q
+    else:
+        suffix = seventh + ("add6" if sev == "6" else "")
+    inv = ""
+    if inversion and q not in ("sus2", "sus4", "5"):
+        has_seventh = sev in ("b7", "maj7", "bb7")
+        figures = ("", "65", "43", "42") if has_seventh else ("", "6", "64", "64")
+        inv = figures[inversion] if 0 <= inversion < len(figures) else ""
+        if has_seventh and inv and suffix.endswith("7"):
+            suffix = suffix[:-1]  # V65, not V765
     return f"{name}{suffix}{inv}" + (f"/{target}" if target else "")

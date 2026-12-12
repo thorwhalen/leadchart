@@ -68,16 +68,50 @@ HOOK = {
 def test_hooktheory_simplified_with_functional_extras():
     s = hooktheory.read(HOOK)
     assert [s.scale_degree(n) for n in s.notes] == ["5", "6", "3"]
-    assert [s.roman(c) for c in s.chords] == ["I", "II/V"]  # V/V, major-referenced
+    assert [s.roman(c) for c in s.chords] == ["I", "V/V"]
     assert s.sections[0].label == "Verse" and s.meta["title"] == "Let It Be"
     assert s.seconds(4) == 12.0
 
 
-def test_hooktheory_raw_alone_skips_applied_chords():
+def test_hooktheory_raw_alone_builds_applied_chords_and_octaves():
     raw = {k: v for k, v in HOOK.items() if k != "annotations"}
     s = hooktheory.read(raw)
     assert [s.scale_degree(n) for n in s.notes] == ["5", "6", "3"]
-    assert [s.roman(c) for c in s.chords] == ["I"] and s.meta["skipped_chords"] == 1
+    assert [s.roman(c) for c in s.chords] == ["I", "V/V"] and s.meta[
+        "skipped_chords"
+    ] == 0
+    assert s.chords[1].root_pc == 2  # D, the dominant of G
+
+
+def test_hooktheory_raw_octaves_suspensions_and_compound_meter():
+    rec = {
+        "json": {
+            "keys": [{"beat": 1, "scale": "major", "tonic": "F#"}],
+            "notes": [
+                {"sd": "5", "octave": -1, "beat": 1, "duration": 1},
+                {"sd": "1", "octave": 0, "beat": 2, "duration": 1},
+                {"sd": "5", "octave": 0, "beat": 3, "duration": 1},
+                {"sd": "1", "octave": 0, "beat": None, "duration": 1},
+            ],
+            "chords": [
+                {"root": 5, "beat": 1, "duration": 3, "type": 7, "suspensions": [4]},
+                {
+                    "root": 1,
+                    "beat": 4,
+                    "duration": 3,
+                    "type": 5,
+                    "inversion": 1,
+                    "adds": [9],
+                },
+            ],
+            "meters": [{"beat": 1, "numBeats": 6, "beatUnit": 1}],
+        }
+    }
+    s = hooktheory.read(rec)
+    assert [n.pitch for n in s.notes] == [61, 66, 73]  # C#4 F#4 C#5: no octave wrap
+    assert [s.roman(c) for c in s.chords] == ["V7sus4", "I6"]
+    assert s.chords[1].bass == 10  # first inversion: the third (A#), not the ninth
+    assert (s.meters[0].beat_unit, s.meters[0].pulse) == (8, 3)
 
 
 HUM = """!!!OTL: Test Song

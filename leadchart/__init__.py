@@ -23,7 +23,7 @@ from leadchart.model import (
     Section,
     pitch_class,
 )
-from leadchart.casts import cast, graph, kind_of, make_graph
+from leadchart.casts import cast, graph, kind_of, kinds, make_graph, register_kind
 from leadchart import theory, infer
 
 __all__ = [
@@ -39,6 +39,8 @@ __all__ = [
     "graph",
     "kind_of",
     "make_graph",
+    "kinds",
+    "register_kind",
     "theory",
     "infer",
 ]

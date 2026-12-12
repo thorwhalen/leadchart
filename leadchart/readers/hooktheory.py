@@ -10,10 +10,12 @@ it (a dict, or the path of its ``.hooktheory.json``): the raw functional annotat
   numbers are nominal (``meta["pitch_octave"] = "nominal"``, octave 0 = C4).
 * The raw annotation adds what the simplified one drops: the section label, applied
   (secondary) chords, borrowed chords, stated extensions; chords are matched in order.
-* With the raw annotation alone, melody and diatonic chords are derived from its scale
-  degrees; applied chords are skipped (``meta["skipped_chords"]`` counts them).
+* With the raw annotation alone, melody and chords are derived from its scale
+  degrees (octaves counted from the tonic, as the format does), applied chords built in
+  the major scale of their target, suspensions, added and omitted tones applied.
 
-Times are beats from 0 (the raw format counts from 1).
+Times are beats from 0 (the raw format counts from 1). Bars of 6, 9 or 12 beats are
+compound meters counted in eighths (``MeterRegion(beat_unit=8, pulse=3)``).
 """
 
 from __future__ import annotations
@@ -85,7 +87,9 @@ def _functional(raw_chord: dict, scale: Sequence[int]) -> dict:
     extras = {}
     applied = raw_chord.get("applied") or 0
     if applied:
-        t_root, t_tones = _diatonic(scale, raw_chord.get("root", 1), 3)
+        own = _raw_scale(raw_chord.get("borrowed"), scale)
+        own = own if own and len(own) == 7 else scale
+        t_root, t_tones = _diatonic(own, raw_chord.get("root", 1), 3)
         extras["applied"] = theory.roman_numeral(t_root, t_tones)
     borrowed = raw_chord.get("borrowed")
     if borrowed:
@@ -100,6 +104,33 @@ def _functional(raw_chord: dict, scale: Sequence[int]) -> dict:
     if ext:
         extras["extensions"] = tuple(ext)
     return extras
+
+
+def _meter(onset: float, beats: float) -> MeterRegion:
+    if beats in (6, 9, 12):
+        return MeterRegion(onset, beats, 8, pulse=3)
+    return MeterRegion(onset, beats, 4)
+
+
+def _modified(tones: Sequence[int], c: dict) -> Tuple[int, ...]:
+    """Apply a raw chord's suspensions, added and omitted tones (semitones above root)."""
+    t = list(tones)
+    sus = c.get("suspensions") or ()
+    if sus:
+        t = [x for x in t if x not in (3, 4)] + [
+            {2: 2, 4: 5}[s] for s in sus if s in (2, 4)
+        ]
+    for a in c.get("adds") or ():
+        step = {2: 2, 4: 5, 6: 9, 9: 2, 11: 5, 13: 9}.get(int(a))
+        if step is not None:
+            t.append(step)
+    for o in c.get("omits") or ():
+        t = [x for x in t if x not in {3: (3, 4), 5: (6, 7, 8)}.get(int(o), ())]
+    out = []
+    for x in t:
+        if x % 12 not in out:
+            out.append(x % 12)
+    return tuple(out)
 
 
 def _sections(rec: dict, end: float) -> Tuple[Section, ...]:
@@ -148,8 +179,7 @@ def from_simplified(rec: dict) -> LeadSheet:
         for k in ann.get("keys") or ()
     )
     meters = tuple(
-        MeterRegion(float(m["beat"]), m["beats_per_bar"], m.get("beat_unit", 4))
-        for m in ann.get("meters") or ()
+        _meter(float(m["beat"]), m["beats_per_bar"]) for m in ann.get("meters") or ()
     ) or (MeterRegion(0.0, 4, 4),)
     notes = tuple(
         Note(
@@ -175,13 +205,17 @@ def from_simplified(rec: dict) -> LeadSheet:
             if matched and key is not None
             else {}
         )
+        stack = _stack(h["root_position_intervals"])
+        inv = h.get("inversion", 0)
+        root = h["root_pitch_class"] % 12
         chords.append(
             Chord(
                 onset,
                 float(h["offset"]),
-                root_pc=h["root_pitch_class"] % 12,
-                pcs=_stack(h["root_position_intervals"]),
-                inversion=h.get("inversion", 0),
+                root_pc=root,
+                pcs=stack,
+                inversion=inv,
+                bass_pc=(root + stack[inv % len(stack)]) % 12,
                 **extras,
             )
         )
@@ -199,21 +233,22 @@ def from_simplified(rec: dict) -> LeadSheet:
     )
 
 
-def _sd_to_pc(sd: str, tonic: int, scale: Sequence[int]) -> Optional[int]:
-    """A raw scale degree (``"5"``, ``"b7"``, ``"#4"``) to a pitch class."""
+def _sd_to_semis(sd: str, scale: Sequence[int]) -> Optional[int]:
+    """A raw scale degree (``"5"``, ``"b7"``, ``"#4"``) to semitones above the tonic."""
     if not sd or not sd.lstrip("b#").isdigit():
         return None
     shift = sd.count("#") - sd.count("b")
-    return (tonic + scale[(int(sd.lstrip("b#")) - 1) % len(scale)] + shift) % 12
+    degree = int(sd.lstrip("b#")) - 1
+    return scale[degree % len(scale)] + 12 * (degree // len(scale)) + shift
 
 
 def from_raw(rec: dict) -> LeadSheet:
-    """A lead sheet from the raw functional annotation alone (diatonic chords only)."""
+    """A lead sheet from the raw functional annotation alone."""
     music = rec.get("json") or {}
     raw_keys = music.get("keys") or [{"beat": 1, "scale": "major", "tonic": "C"}]
     keys = tuple(
         KeyRegion(
-            float(k.get("beat", 1)) - 1,
+            float(k.get("beat") or 1) - 1,
             pitch_class(k.get("tonic", "C")),
             Scale.named(k.get("scale", "major")),
         )
@@ -225,46 +260,49 @@ def from_raw(rec: dict) -> LeadSheet:
 
     notes = []
     for n in music.get("notes") or ():
-        if n.get("isRest"):
+        if n.get("isRest") or n.get("beat") is None or not n.get("duration"):
             continue
         onset = float(n["beat"]) - 1
         k = key_at(onset)
-        pc = _sd_to_pc(str(n.get("sd", "")), k.tonic_pc, k.scale.pcs)
-        if pc is None:
+        semis = _sd_to_semis(str(n.get("sd", "")), k.scale.pcs)
+        if semis is None:
             continue
-        notes.append(
-            Note(
-                onset,
-                onset + float(n["duration"]),
-                _BASE_PITCH + 12 * n.get("octave", 0) + pc,
-            )
-        )
+        pitch = _BASE_PITCH + 12 * (n.get("octave") or 0) + k.tonic_pc + semis
+        notes.append(Note(onset, onset + float(n["duration"]), pitch))
     chords, skipped = [], 0
     for c in music.get("chords") or ():
-        if c.get("isRest"):
+        if c.get("isRest") or c.get("beat") is None or not c.get("duration"):
             continue
         onset = float(c["beat"]) - 1
         k = key_at(onset)
         scale = _raw_scale(c.get("borrowed"), k.scale.pcs) or k.scale.pcs
-        if c.get("applied") or len(scale) != 7:
+        if len(scale) != 7:
             skipped += 1
             continue
-        root, tones = _diatonic(
-            scale, c.get("root", 1), _CHORD_SIZE.get(c.get("type", 5), 3)
-        )
-        extras = _functional(c, k.scale.pcs)
+        size = _CHORD_SIZE.get(c.get("type", 5), 3)
+        applied = c.get("applied") or 0
+        if applied:  # built in the major scale of the target degree
+            target, _ = _diatonic(scale, c.get("root", 1), 3)
+            offset, tones = _diatonic(theory.MAJOR, applied, size)
+            root = target + offset
+        else:
+            root, tones = _diatonic(scale, c.get("root", 1), size)
+        tones = _modified(tones[:size], c)
+        inv = c.get("inversion") or 0
+        root_pc = (k.tonic_pc + root) % 12
         chords.append(
             Chord(
                 onset,
                 onset + float(c["duration"]),
-                root_pc=(k.tonic_pc + root) % 12,
+                root_pc=root_pc,
                 pcs=tones,
-                inversion=c.get("inversion", 0),
-                **extras,
+                inversion=inv,
+                bass_pc=(root_pc + tones[inv % len(tones)]) % 12,
+                **_functional(c, k.scale.pcs),
             )
         )
     meters = tuple(
-        MeterRegion(float(m.get("beat", 1)) - 1, m.get("numBeats", 4), 4)
+        _meter(float(m.get("beat") or 1) - 1, m.get("numBeats", 4))
         for m in music.get("meters") or ()
     ) or (MeterRegion(0.0, 4, 4),)
     end = max([n.offset for n in notes] + [c.offset for c in chords] + [0.0])

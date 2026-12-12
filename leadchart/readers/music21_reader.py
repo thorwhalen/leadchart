@@ -133,7 +133,7 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
     # melody
     parts = list(getattr(score, "parts", [])) or [score]
     tracks = {
-        (p.partName or p.id or f"part{i}"): _notes(p) for i, p in enumerate(parts)
+        str(p.partName or p.id or f"part{i}"): _notes(p) for i, p in enumerate(parts)
     }
     tracks = {k: v for k, v in tracks.items() if v}
     if not tracks:

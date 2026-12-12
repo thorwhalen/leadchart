@@ -7,15 +7,20 @@ grid. General Humdrum readers (music21's) misplace the melody in these files: th
 RS200 subset gives rhythm by **timebase** (``*tb4``: every row lasts a quarter note)
 rather than by note durations, so the grid is read here directly:
 
-* a row's duration is ``4/N`` quarters under ``*tbN``; otherwise it is the time to
-  the earliest end among the events sounding (from ``**kern``/``**harm`` durations);
-* a melody note lasts until the next ``**kern`` token (or its own duration);
-  ties (``[``, ``_``, ``]``) extend it; grace notes (``q``) are dropped;
-* a chord lasts until the next harmony token; ``**harte`` gives its pitches, and
-  ``**harm`` (the first analyst's spine) is kept as ``Chord.source_rn``.
+* a row's duration is the timebase under ``*tbN`` (dotted and rational timebases
+  included); otherwise it is the time to the earliest end among the events sounding
+  (durations from ``**kern``/``**harm`` tokens, after any tie or slur opener);
+  a row holding only grace notes takes no time;
+* a melody note lasts its own duration, or, when the melody gives onsets only
+  (RS200), until the next note and at most a bar (confidence 0.8); ties extend it;
+* a chord lasts until the next harmony token; the ``**harte`` spine paired with the
+  chosen ``**harm`` spine gives its pitches, and the numeral is kept as
+  ``Chord.source_rn``;
+* key and meter come from the melody's spine; section labels prefer Billboard's
+  ``*>Label>Verse`` over its ``*>Letter>A``.
 
-Times are in quarter notes from the start of the file; meters are in quarters per
-bar. Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
+Times are in quarter notes; bars are counted from the first barline (a pickup before
+it is bar 0). Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
 """
 
 from __future__ import annotations
@@ -40,10 +45,11 @@ from leadchart.model import (
 )
 
 KIND = "humdrum"
-_RECIP = re.compile(r"^(\d+)(\.*)")
+#: A **recip duration, after any tie/slur/phrase/beam openers: ``8``, ``4.``, ``3%2``.
+_RECIP = re.compile(r"^[\[\(\{&<>_]*(\d+)(?:%(\d+))?(\.*)")
 _KEY = re.compile(r"^\*([A-Ga-g])([#-]*):(\w*)$")
 _METER = re.compile(r"^\*M(\d+)/(\d+)$")
-_TB = re.compile(r"^\*tb(\d+)$")
+_TB = re.compile(r"^\*tb(.+)$")
 _MODES = {
     "dor": "dorian",
     "phr": "phrygian",
@@ -53,21 +59,28 @@ _MODES = {
     "ion": "ionian",
     "loc": "locrian",
 }
+#: Section-label tokens, most specific first (Billboard writes both ``Letter`` and ``Label``).
+_SECTION_PRIORITY = ("Label>", "", "Letter>")
 
 
 def recip_duration(token: str) -> Optional[Fraction]:
-    """The duration (in quarters) of a Humdrum ``**recip`` prefix, or None.
+    """The duration (in quarters) of a Humdrum ``**recip`` value, or None.
 
-    >>> recip_duration("8cc#"), recip_duration("4.r"), recip_duration("1I"), recip_duration("b")
-    (Fraction(1, 2), Fraction(3, 2), Fraction(4, 1), None)
+    Openers before the number (``[`` tie, ``(`` slur, ``{`` phrase) are skipped;
+    ``N%M`` is a rational duration (``M`` whole notes in ``N`` parts).
+
+    >>> recip_duration("8cc#"), recip_duration("4.r"), recip_duration("[8B"), recip_duration("(16f")
+    (Fraction(1, 2), Fraction(3, 2), Fraction(1, 2), Fraction(1, 4))
+    >>> recip_duration("3%2"), recip_duration("0"), recip_duration("-VII"), recip_duration("b")
+    (Fraction(8, 3), Fraction(8, 1), None, None)
     """
     m = _RECIP.match(token)
     if not m:
         return None
-    n = int(m.group(1))
-    base = Fraction(8) if n == 0 else Fraction(4, n)
-    dots, total = len(m.group(2)), base
-    for i in range(dots):
+    n, num = int(m.group(1)), int(m.group(2) or 1)
+    base = Fraction(8 * num) if n == 0 else Fraction(4 * num, n)
+    total = base
+    for i in range(len(m.group(3))):
         total += base / (2 ** (i + 1))
     return total
 
@@ -119,7 +132,8 @@ def _roman_chord(token: str, tonic: int):
     from chordseq.roman import parse_roman
     from chordseq.tokens import SEVENTHS, TRIADS
 
-    core = re.sub(r"^[\d.]+", "", token).replace("-", "b").rstrip(";")
+    core = re.sub(r"^[\d.%]+", "", token).replace("-", "b").rstrip(";")
+    core_letter = core[-1:] if core[-1:] in _INVERSION else ""
     core = re.sub(r"[abcd]$", "", core)  # inversion letters
     parts = parse_roman(core)
     if parts is None:
@@ -133,35 +147,93 @@ def _roman_chord(token: str, tonic: int):
         "open": (0, 7),
     }[TRIADS[triad]]
     sev = {"": (), "7": (10,), "maj7": (11,), "dim7": (9,)}[SEVENTHS[seventh]]
-    return (tonic + degree) % 12, third + sev, None
+    stack = third + sev  # in stacking order: root, third, fifth, seventh
+    inversion = _INVERSION.get(core_letter, 0)
+    root = (tonic + degree) % 12
+    return root, stack, (root + stack[inversion % len(stack)]) % 12
 
 
 _INVERSION = {"b": 1, "c": 2, "d": 3}
 
 
-def read(source: Union[str, Path], *, harm_spine: int = 0) -> LeadSheet:
+def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
+    """Major or minor at a known tonic, from the pitch content of ``[onset, offset)``."""
+    from leadchart.infer import PROFILES, _corr
+
+    hist = [0.0] * 12
+    for o, e, p, *_ in notes:
+        if o < offset and e > onset:
+            hist[(p - tonic) % 12] += float(min(e, offset) - max(o, onset))
+    for o, e, root, pcs, *_ in chords:
+        if o < offset and e > onset:
+            for pc in pcs:
+                hist[(root + pc - tonic) % 12] += 0.5 * float(
+                    min(e, offset) - max(o, onset)
+                )
+    if not any(hist):
+        return Scale.named("ionian"), 0.0
+    major, minor = PROFILES["krumhansl_kessler"]
+    r_major, r_minor = _corr(hist, major), _corr(hist, minor)
+    name = "ionian" if r_major >= r_minor else "aeolian"
+    return Scale.named(name), round(min(1.0, abs(r_major - r_minor) / 0.2), 3)
+
+
+def _looks_like_path(text: str) -> bool:
+    return "\n" not in text and (
+        "/" in text or "\\" in text or text.lower().endswith((".hum", ".krn", ".harm"))
+    )
+
+
+def read(
+    source: Union[str, Path],
+    *,
+    harm_spine: int = 0,
+    mode: str = "auto",
+    note_cap_bars: float = 1.0,
+) -> LeadSheet:
     """A lead sheet from a Humdrum file (path) or its text.
 
-    ``harm_spine`` picks which ``**harm`` spine is the source numeral when there are
-    several (RS200 has two analysts; 0 is the first).
+    Args:
+        source: A path, or the Humdrum text itself.
+        harm_spine: Which ``**harm`` spine gives the numerals when there are several
+            (RS200 has two analysts; 0 is the first). The ``**harte`` spine paired with
+            it gives the chord tones.
+        mode: How a key's mode is read. ``"case"``: the Humdrum convention (``*C:``
+            major, ``*c:`` minor). ``"infer"``: the tonic from the file, major or
+            minor from the pitch content (``KeyRegion.mode_source == "inferred"``).
+            ``"auto"`` (default): ``"case"`` when the file writes any lowercase key or
+            mode, else ``"infer"`` (an all-uppercase file, such as the RS200 subset,
+            may only be naming tonics).
+        note_cap_bars: When the melody has no durations (RS200 writes onsets only), a
+            note lasts until the next one but at most this many bars, with confidence
+            0.8 (``meta["note_offsets"] == "next_onset"``).
+
+    Times are quarter notes from the start of the file; bar 1 starts at the first
+    barline (anything before it is a pickup, bar 0).
     """
     text = str(source)
-    if "\n" not in text and Path(text).exists():
-        path = Path(text)
+    meta = {"source": "humdrum"}
+    if isinstance(source, Path) or _looks_like_path(text):
+        path = Path(text).expanduser()
+        if not path.exists():
+            raise FileNotFoundError(path)
         text = path.read_text(encoding="utf-8", errors="replace")
-        meta = {"source": "humdrum", "id": path.name}
-    else:
-        meta = {"source": "humdrum"}
+        meta["id"] = path.name
     refs = dict(re.findall(r"^!!!\s*([^:]+):\s*(.*)$", text, flags=re.M))
     meta.update(title=refs.get("OTL", ""), artist=refs.get("COC", refs.get("COA", "")))
 
     spines: List[str] = []
+    kern = harm = harte = stamp = []
+    primary = 0  # the spine whose key and meter count (the melody's)
     t = Fraction(0)
-    tb: Optional[int] = None
-    ends: dict = {}  # spine index -> end time of its current event (when known)
-    keys, meters, section_starts, beat_times = [], [], [], []
-    notes: List[list] = []  # [onset, offset or None, pitch]
+    tb: Optional[Fraction] = None
+    first_bar: Optional[Fraction] = None
+    ends: dict = {}  # spine index -> end time of its current event
+    keys, meters, beat_times = [], [], []
+    sections: dict = {}  # onset -> (priority, label)
+    notes: List[list] = []  # [onset, offset or None, pitch, has_duration]
     chords: List[list] = []  # [onset, offset or None, root, pcs, bass, rn, inversion]
+    explicit_mode = False
 
     for line in text.splitlines():
         if not line or line.startswith("!"):
@@ -169,59 +241,85 @@ def read(source: Union[str, Path], *, harm_spine: int = 0) -> LeadSheet:
         fields = line.split("\t")
         if line.startswith("**"):
             spines = fields
+            kern = [i for i, s in enumerate(spines) if s == "**kern"]
+            harm = [i for i, s in enumerate(spines) if s == "**harm"]
+            harte = [i for i, s in enumerate(spines) if s == "**harte"]
+            stamp = [i for i, s in enumerate(spines) if s == "**timestamp"]
+            primary = (kern or harm or [0])[0]
             continue
         if line.startswith("*"):
-            for tok in fields:
+            for i, tok in enumerate(fields):
                 if m := _TB.match(tok):
-                    tb = int(m.group(1))
-                elif (m := _KEY.match(tok)) and (not keys or keys[-1][0] != t):
+                    tb = recip_duration(m.group(1))
+                elif tok.startswith("*>") and "[" not in tok:
+                    label = tok[2:]
+                    rank = next(
+                        r
+                        for r, p in enumerate(_SECTION_PRIORITY)
+                        if label.startswith(p)
+                    )
+                    label = label.split(">", 1)[1] if ">" in label else label
+                    if t not in sections or rank < sections[t][0]:
+                        sections[t] = (rank, label)
+                elif i != primary:
+                    continue
+                elif m := _KEY.match(tok):
                     tonic, scale = _key(m)
-                    keys.append((t, tonic, scale))
-                elif (m := _METER.match(tok)) and (not meters or meters[-1][0] != t):
-                    meters.append((t, Fraction(4 * int(m.group(1)), int(m.group(2)))))
-                elif (
-                    tok.startswith("*>")
-                    and "[" not in tok
-                    and (not section_starts or section_starts[-1][0] != t)
-                ):
-                    section_starts.append((t, tok[2:]))
+                    explicit_mode |= m.group(1).islower() or bool(m.group(3))
+                    keys = [k for k in keys if k[0] != t] + [(t, tonic, scale)]
+                elif m := _METER.match(tok):
+                    num, den = int(m.group(1)), int(m.group(2))
+                    meters = [x for x in meters if x[0] != t] + [(t, num, den)]
             continue
-        if line.startswith("=") or not spines:
+        if line.startswith("="):
+            if first_bar is None:
+                first_bar = t
             continue
-        kern = [i for i, s in enumerate(spines) if s == "**kern"]
-        harm = [i for i, s in enumerate(spines) if s == "**harm"]
-        harte = [i for i, s in enumerate(spines) if s == "**harte"]
-        stamp = [i for i, s in enumerate(spines) if s == "**timestamp"]
-        get = lambda idx: fields[idx[0]] if idx and idx[0] < len(fields) else "."  # noqa: E731
+        if not spines:
+            continue
+        get = lambda idx, j=0: (
+            fields[idx[j]] if len(idx) > j and idx[j] < len(fields) else "."
+        )  # noqa: E731
+
+        started = False
+        for i, tok in enumerate(fields):  # every spine's durations shape the grid
+            if (
+                tok not in (".", "")
+                and "q" not in tok
+                and spines[i] in ("**kern", "**harm", "**recip")
+            ):
+                d = recip_duration(tok)
+                if d is not None:
+                    ends[i] = t + d
+                    started = True
 
         k_tok = get(kern)
-        if k_tok != "." and "q" not in k_tok:
+        if k_tok not in (".", "") and "q" not in k_tok:
             d = recip_duration(k_tok)
-            if d is not None:
-                ends[kern[0]] = t + d
             if notes and notes[-1][1] is None:
                 notes[-1][1] = t
             if k_tok.startswith(("_", "]")) or (
                 notes and k_tok.endswith(("]", "_")) and not k_tok.startswith("[")
             ):
-                if notes:
-                    notes[-1][1] = None if d is None else t + d  # tie: extend
+                if notes:  # a tie continues the previous note
+                    notes[-1][1] = None if d is None else t + d
             elif not _is_rest(k_tok):
                 pitch = kern_pitch(k_tok)
                 if pitch is not None:
-                    notes.append([t, None if d is None else t + d, pitch])
+                    notes.append(
+                        [t, None if d is None else t + d, pitch, d is not None]
+                    )
 
-        h_idx = harm[harm_spine : harm_spine + 1] if len(harm) > harm_spine else harm
-        h_tok, x_tok = get(h_idx), get(harte)
-        if h_tok != "." or x_tok != ".":
-            d = recip_duration(h_tok) if h_tok != "." else None
-            if d is not None:
-                ends[h_idx[0]] = t + d
+        h_j = harm_spine if len(harm) > harm_spine else 0
+        h_tok = get(harm, h_j)
+        x_tok = get(harte, h_j if len(harte) == len(harm) else 0)
+        if h_tok not in (".", "") or x_tok not in (".", ""):
+            d = recip_duration(h_tok) if h_tok not in (".", "") else None
             if chords and chords[-1][1] is None:
                 chords[-1][1] = t
             tonic = keys[-1][1] if keys else 0
             parsed = _harte_chord(x_tok) if x_tok not in (".", "") else None
-            rn = re.sub(r"^[\d.]+", "", h_tok).rstrip(";") if h_tok != "." else ""
+            rn = re.sub(r"^[\d.%]+", "", h_tok).rstrip(";") if h_tok != "." else ""
             if parsed is None and rn and not _is_rest(h_tok):
                 parsed = _roman_chord(h_tok, tonic)
             if parsed is not None:
@@ -236,27 +334,69 @@ def read(source: Union[str, Path], *, harm_spine: int = 0) -> LeadSheet:
                 pass
 
         if tb:
-            t += Fraction(4, tb)
-        else:
+            t += tb
+        elif started:
             pending = [e for e in ends.values() if e > t]
             t = min(pending) if pending else t
+        # a row that starts nothing with a duration (grace notes only) takes no time
 
     end = t
-    for ev in notes + chords:
+    first_bar = first_bar or Fraction(0)
+    meters = [(max(o, first_bar), n, d) for o, n, d in meters]
+    meters = [
+        m
+        for i, m in enumerate(meters)
+        if i + 1 == len(meters) or meters[i + 1][0] != m[0]
+    ]
+    meter_t = tuple(
+        MeterRegion(
+            float(o),
+            float(Fraction(4 * n, d))
+            if Fraction(4 * n, d).denominator != 1
+            else int(Fraction(4 * n, d)),
+            4,
+            pulse=1.5 if d == 8 and n % 3 == 0 and n > 3 else 1.0,
+        )
+        for o, n, d in meters
+    ) or (MeterRegion(float(first_bar), 4, 4),)
+
+    capped = False
+    for i, ev in enumerate(notes):
         if ev[1] is None:
-            ev[1] = end
-    keys_t = tuple(KeyRegion(float(o), tonic, scale) for o, tonic, scale in keys)
-    meters_t = tuple(
-        MeterRegion(float(o), float(q) if q.denominator != 1 else int(q), 4)
-        for o, q in meters
-    ) or (MeterRegion(0, 4, 4),)
-    bounds = [o for o, _ in section_starts[1:]] + [end]
-    sections = tuple(
-        Section(float(o), float(e), label)
-        for (o, label), e in zip(section_starts, bounds)
-    )
+            ev[1] = notes[i + 1][0] if i + 1 < len(notes) else end
+        if not ev[3]:
+            bar = next(
+                (m.beats_per_bar for m in reversed(meter_t) if m.onset <= ev[0]), 4
+            )
+            ev[1] = min(ev[1], ev[0] + Fraction(bar) * Fraction(note_cap_bars))
+            capped = True
+    for i, ev in enumerate(chords):
+        if ev[1] is None:
+            ev[1] = chords[i + 1][0] if i + 1 < len(chords) else end
+    if capped:
+        meta["note_offsets"] = "next_onset"
+
+    use_case = mode == "case" or (mode == "auto" and explicit_mode)
+    bounds = [o for o, *_ in keys[1:]] + [end]
+    keys_t = []
+    for (o, tonic, scale), e in zip(keys, bounds):
+        if use_case:
+            keys_t.append(KeyRegion(float(o), tonic, scale))
+        else:
+            scale, conf = _infer_mode(tonic, notes, chords, o, e)
+            keys_t.append(
+                KeyRegion(
+                    float(o), tonic, scale, confidence=conf, mode_source="inferred"
+                )
+            )
+    starts = sorted(sections.items())
+    s_bounds = [o for o, _ in starts[1:]] + [end]
     return LeadSheet(
-        notes=tuple(Note(float(o), float(e), p) for o, e, p in notes if e > o),
+        notes=tuple(
+            Note(float(o), float(e), p, confidence=1.0 if has_d else 0.8)
+            for o, e, p, has_d in notes
+            if e > o
+        ),
         chords=tuple(
             Chord(
                 float(o),
@@ -270,9 +410,12 @@ def read(source: Union[str, Path], *, harm_spine: int = 0) -> LeadSheet:
             for o, e, r, pcs, b, rn, inv in chords
             if e > o
         ),
-        keys=keys_t,
-        meters=meters_t,
-        sections=sections,
+        keys=tuple(keys_t),
+        meters=meter_t,
+        sections=tuple(
+            Section(float(o), float(e), label)
+            for (o, (_, label)), e in zip(starts, s_bounds)
+        ),
         beat_times=tuple(beat_times),
         meta=meta,
     )

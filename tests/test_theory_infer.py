@@ -13,7 +13,7 @@ def test_note_over_chord_rules_v1():
     assert role(3, maj) == ("#9", "outside") and role(3, dom7) == ("#9", "tension")
     assert role(8, minor) == ("b13", "avoid") and role(5, minor) == ("11", "tension")
     assert role(11, dom7) == ("7", "avoid")  # natural 7 against a stated b7
-    assert role(10, maj) == ("7", "tension")  # an unstated seventh
+    assert role(10, maj) == ("b7", "tension")  # an unstated seventh
 
 
 def test_sd_labels_major_and_mode_relative():

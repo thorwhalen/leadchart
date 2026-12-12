@@ -1,8 +1,8 @@
 """The lead-sheet model: key regions, meter, sections, chords and melody, beat-timed.
 
 A :class:`LeadSheet` is the hub every format is cast to and from. Times are in
-**beats** (the source's metrical beat, counted from 0 at the first downbeat of the
-excerpt); :meth:`LeadSheet.bar_beat` gives the bar/beat view and
+**beats** of the source's beat unit (``MeterRegion.beat_unit``: quarters for Humdrum
+and music21, the counted beat for Hooktheory), from 0 at the start of the excerpt; :meth:`LeadSheet.bar_beat` gives the bar/beat view and
 :meth:`LeadSheet.seconds` the audio time when the source carries an alignment.
 
 Pitch content is absolute (pitch classes and MIDI numbers); functional labels
@@ -25,6 +25,7 @@ True
 from __future__ import annotations
 
 import bisect
+import math
 from dataclasses import asdict, dataclass, field, fields
 from typing import Optional, Sequence, Tuple
 
@@ -81,21 +82,32 @@ class Scale:
 
 @dataclass(frozen=True)
 class KeyRegion:
-    """From ``onset`` on, the tonic is ``tonic_pc`` and the scale is ``scale``."""
+    """From ``onset`` on, the tonic is ``tonic_pc`` and the scale is ``scale``.
+
+    ``mode_source`` says where the scale came from: ``"annotated"`` (the source states
+    it), ``"inferred"`` (the source names only the tonic; the scale was inferred, with
+    ``confidence``) or ``"default"`` (assumed major).
+    """
 
     onset: float
     tonic_pc: int
     scale: Scale
     confidence: float = 1.0
+    mode_source: str = "annotated"
 
 
 @dataclass(frozen=True)
 class MeterRegion:
-    """From ``onset`` on, bars have ``beats_per_bar`` beats of ``beat_unit`` (4 = quarter)."""
+    """From ``onset`` on, bars have ``beats_per_bar`` beats of ``beat_unit`` (4 = quarter).
+
+    ``pulse`` is the felt beat in beats: 1 in simple meters, 3 in 6/8 counted in
+    eighths, 1.5 in 6/8 counted in quarters. Metric position is measured in pulses.
+    """
 
     onset: float
-    beats_per_bar: int
+    beats_per_bar: float
     beat_unit: int = 4
+    pulse: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -141,8 +153,27 @@ class Chord:
         """The bass pitch class (from ``bass_pc`` or the inversion)."""
         if self.bass_pc is not None:
             return self.bass_pc
-        ordered = sorted(self.pcs)
+        ordered = stacking_order(self.pcs)
         return (self.root_pc + ordered[self.inversion % len(ordered)]) % 12
+
+
+def stacking_order(pcs: Sequence[int]) -> Tuple[int, ...]:
+    """Chord tones in thirds order (root, third, fifth, seventh, then the rest).
+
+    The inversion counts along this order, so an add9 in first inversion has its
+    third in the bass, not its ninth.
+
+    >>> stacking_order((0, 2, 4, 7)), stacking_order((0, 5, 7, 10)), stacking_order((0, 7, 10))
+    ((0, 4, 7, 2), (0, 5, 7, 10), (0, 7, 10))
+    """
+    t = {p % 12 for p in pcs}
+    has_third = bool(t & {3, 4})
+    rank = {0: 0, 3: 1, 4: 1, 6: 2, 7: 2, 8: 2, 10: 3, 11: 3}
+    if not has_third:
+        rank.update({2: 1, 5: 1})  # sus2/sus4: the suspended tone stands for the third
+    if 9 in t and 10 not in t and 11 not in t:
+        rank[9] = 3  # a sixth or a diminished seventh
+    return tuple(sorted(t, key=lambda p: (rank.get(p, 4), p)))
 
 
 @dataclass(frozen=True)
@@ -218,12 +249,14 @@ class LeadSheet:
         for m in self.meters:
             if m.onset > t:
                 break
-            if last is not None:
-                bar += int((m.onset - last.onset) // last.beats_per_bar)
+            if last is not None:  # a change mid-bar starts a new bar
+                bar += math.ceil((m.onset - last.onset) / last.beats_per_bar - 1e-9)
             last = m
-        m = last or self.meters[0]
-        offset = t - m.onset
-        return bar + int(offset // m.beats_per_bar), offset % m.beats_per_bar + 1
+        if last is None:  # before the first barline: a pickup
+            m = self.meters[0]
+            return 0, (t - m.onset) % m.beats_per_bar + 1
+        offset = t - last.onset
+        return bar + int(offset // last.beats_per_bar), offset % last.beats_per_bar + 1
 
     def seconds(self, t: float) -> Optional[float]:
         """Audio time of beat ``t`` by linear interpolation of ``beat_times`` (or None)."""
@@ -252,8 +285,11 @@ class LeadSheet:
         key = self.key_at(chord.onset)
         if key is None:
             raise ValueError("this lead sheet has no key")
+        root_semi = (chord.root_pc - key.tonic_pc) % 12
+        if chord.applied:  # V7/V: the root counted from the target's root
+            root_semi = (root_semi - theory.numeral_root(chord.applied)) % 12
         return theory.roman_numeral(
-            (chord.root_pc - key.tonic_pc) % 12,
+            root_semi,
             chord.pcs,
             inversion=chord.inversion,
             target=chord.applied or None,

@@ -1,10 +1,13 @@
 """The format cast graph: kinds and edges on an ``i2.castgraph.TransformationGraph``.
 
 Every format is a *kind*; every reader or writer is an *edge*; :data:`LEADSHEET` is
-the hub, so any reader reaches any writer through it. Edges whose codec is an
-optional extra (music21, mido) are registered only when the import succeeds.
+the hub, so any reader reaches any writer through it. A kind also has a *detector*
+(``obj -> bool``) and a priority, so :func:`kind_of` recognises an object without a
+closed list: a new reader adds itself with :func:`register_kind` and an edge, and no
+caller changes. Edges whose codec is an optional extra (music21, mido) are registered
+when the extra is installed, and import it only when used.
 
-Kinds:
+Built-in kinds:
 
 | kind | what the object is |
 |---|---|
@@ -17,13 +20,19 @@ Kinds:
 | ``musicxml_path``, ``abc_path``, ``midi_path``, ``romantext_path`` | file paths (extra) |
 | ``midi_bytes`` | Standard MIDI File bytes (writer, extra) |
 
->>> sorted(k for k in KINDS if k.startswith("hook"))
+>>> sorted(k for k in kinds() if k.startswith("hook"))
 ['hooktheory_json', 'hooktheory_path']
+>>> kind_of({"annotations": [{"namespace": "chord"}], "file_metadata": {}})  # a JAMS dict
+Traceback (most recent call last):
+...
+TypeError: Unknown music format for dict: ...
 """
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
+from typing import Callable, Dict, List, Tuple
 
 from i2.castgraph import TransformationGraph
 
@@ -32,92 +41,124 @@ from leadchart.readers import hooktheory, humdrum
 
 LEADSHEET = "leadsheet"
 
-#: Path kinds by file extension.
-EXTENSIONS = {
-    ".hooktheory.json": "hooktheory_path",
-    ".hum": "humdrum_path",
-    ".krn": "humdrum_path",
-    ".harm": "humdrum_path",
-    ".musicxml": "musicxml_path",
-    ".xml": "musicxml_path",
-    ".mxl": "musicxml_path",
-    ".abc": "abc_path",
-    ".mid": "midi_path",
-    ".midi": "midi_path",
-    ".rntxt": "romantext_path",
-}
+#: kind -> (detector, priority); higher priorities are tried first.
+_DETECTORS: Dict[str, Tuple[Callable[[object], bool], int]] = {}
 
 
-def _has_suffix(*suffixes):
-    def isa(obj):
-        return isinstance(obj, (str, Path)) and str(obj).lower().endswith(suffixes)
+def register_kind(kind: str, detect: Callable[[object], bool], *, priority: int = 0):
+    """Make :func:`kind_of` recognise ``kind`` (and add it to graphs made afterwards)."""
+    _DETECTORS[kind] = (detect, priority)
 
-    return isa
+
+def kinds() -> List[str]:
+    """The registered kinds."""
+    return list(_DETECTORS)
 
 
 def kind_of(obj) -> str:
-    """The kind of ``obj`` (a lead sheet, a record, or a path by its extension)."""
-    if isinstance(obj, LeadSheet):
-        return LEADSHEET
-    if isinstance(obj, dict):
-        if "annotations" in obj or "json" in obj:
-            return "hooktheory_json"
-        if "notes" in obj and "chords" in obj:
-            return "leadsheet_dict"
-    if isinstance(obj, (str, Path)):
-        name = str(obj).lower()
-        for ext, kind in EXTENSIONS.items():
-            if name.endswith(ext):
+    """The kind of ``obj``: the highest-priority detector that accepts it."""
+    for kind, (detect, _) in sorted(_DETECTORS.items(), key=lambda kv: -kv[1][1]):
+        try:
+            if detect(obj):
                 return kind
-    if type(obj).__module__.startswith("music21"):
-        return "music21_score"
+        except Exception:  # a detector never breaks detection
+            continue
     raise TypeError(f"Unknown music format for {type(obj).__name__}: {str(obj)[:80]!r}")
 
 
-def make_graph() -> TransformationGraph:
-    """A fresh cast graph with every edge whose codec is importable."""
-    g = TransformationGraph()
-    g.add_node(LEADSHEET, isa=lambda x: isinstance(x, LeadSheet))
-    g.add_node("leadsheet_dict", isa=lambda x: isinstance(x, dict) and "chords" in x)
-    g.add_node(
-        "hooktheory_json", isa=lambda x: isinstance(x, dict) and "annotations" in x
+def _suffix(*suffixes):
+    def detect(obj):
+        return isinstance(obj, (str, Path)) and str(obj).lower().endswith(suffixes)
+
+    return detect
+
+
+def _is_hooktheory_record(obj) -> bool:
+    if not isinstance(obj, dict):
+        return False
+    ann, raw = obj.get("annotations"), obj.get("json")
+    return (isinstance(ann, dict) and ("melody" in ann or "harmony" in ann)) or (
+        isinstance(raw, dict) and ("chords" in raw or "notes" in raw)
     )
-    for ext, kind in EXTENSIONS.items():
-        g.add_node(
-            kind, isa=_has_suffix(*[e for e, k in EXTENSIONS.items() if k == kind])
-        )
+
+
+register_kind(LEADSHEET, lambda x: isinstance(x, LeadSheet), priority=100)
+register_kind(
+    "leadsheet_dict",
+    lambda x: isinstance(x, dict) and "chords" in x and "notes" in x and "keys" in x,
+    priority=50,
+)
+register_kind("hooktheory_json", _is_hooktheory_record, priority=50)
+register_kind("hooktheory_path", _suffix(".hooktheory.json"), priority=20)
+register_kind("humdrum_path", _suffix(".hum", ".krn", ".harm"), priority=10)
+register_kind("musicxml_path", _suffix(".musicxml", ".xml", ".mxl"), priority=10)
+register_kind("abc_path", _suffix(".abc"), priority=10)
+register_kind("midi_path", _suffix(".mid", ".midi"), priority=10)
+register_kind("romantext_path", _suffix(".rntxt"), priority=10)
+register_kind(
+    "music21_score", lambda x: type(x).__module__.startswith("music21"), priority=5
+)
+
+
+def _only(ctx, *names) -> dict:
+    """The part of a cast's context that one edge understands."""
+    return {k: v for k, v in (ctx or {}).items() if k in names}
+
+
+def _has(module: str) -> bool:
+    return importlib.util.find_spec(module) is not None
+
+
+def make_graph() -> TransformationGraph:
+    """A fresh cast graph with every registered kind and every edge whose codec is installed."""
+    g = TransformationGraph()
+    for kind, (detect, _) in _DETECTORS.items():
+        g.add_node(kind, isa=detect)
 
     g.add_edge(LEADSHEET, "leadsheet_dict", lambda s, ctx: s.to_dict())
     g.add_edge("leadsheet_dict", LEADSHEET, lambda d, ctx: LeadSheet.from_dict(d))
     g.add_edge("hooktheory_json", LEADSHEET, lambda r, ctx: hooktheory.read(r))
     g.add_edge("hooktheory_path", "hooktheory_json", lambda p, ctx: hooktheory._load(p))
-    g.add_edge("humdrum_path", LEADSHEET, lambda p, ctx: humdrum.read(p))
+    g.add_edge(
+        "humdrum_path",
+        LEADSHEET,
+        lambda p, ctx: humdrum.read(
+            p, **_only(ctx, "harm_spine", "mode", "note_cap_bars")
+        ),
+    )
 
-    try:  # music21 extra
-        import music21  # noqa: F401
+    if _has("music21"):
 
-        from leadchart.readers import music21_reader as m21r
+        def from_score(s, ctx):
+            from leadchart.readers import music21_reader
 
-        g.add_edge("music21_score", LEADSHEET, lambda s, ctx: m21r.from_score(s))
+            return music21_reader.from_score(s)
+
+        def parse(p, ctx):
+            from leadchart.readers import music21_reader
+
+            return music21_reader.parse(p)
+
+        g.add_edge("music21_score", LEADSHEET, from_score)
         for kind in ("musicxml_path", "abc_path", "midi_path", "romantext_path"):
-            g.add_edge(kind, "music21_score", lambda p, ctx: m21r.parse(p), cost=2.0)
-    except ImportError:
-        pass
+            g.add_edge(kind, "music21_score", parse, cost=2.0)
 
-    try:  # midi extra
-        import mido  # noqa: F401
+    if _has("mido"):
 
-        from leadchart.writers.midi import to_midi
+        def to_midi(s, ctx):
+            from leadchart.writers.midi import to_midi
 
-        g.add_edge(LEADSHEET, "midi_bytes", lambda s, ctx: to_midi(s, **(ctx or {})))
-    except ImportError:
-        pass
+            return to_midi(s, **_only(ctx, "tempo", "ticks_per_beat"))
+
+        g.add_node(
+            "midi_bytes", isa=lambda x: isinstance(x, bytes) and x[:4] == b"MThd"
+        )
+        g.add_edge(LEADSHEET, "midi_bytes", to_midi)
     return g
 
 
-#: The default graph (built on import; add edges to it, or make your own).
+#: The default graph (add edges to it, or make your own with :func:`make_graph`).
 graph = make_graph()
-KINDS = frozenset(graph._kinds)
 
 
 def cast(
@@ -125,7 +166,8 @@ def cast(
 ):
     """Cast ``obj`` to ``to_kind`` (default: a lead sheet) along the cheapest path.
 
-    ``from_kind`` defaults to :func:`kind_of`; ``context`` is passed to every edge.
+    ``from_kind`` defaults to :func:`kind_of`; ``context`` is passed to every edge
+    (e.g. ``cast(path, mode="case")`` for the Humdrum reader).
     """
     g = graph if graph is not None else globals()["graph"]
     return g.transform(

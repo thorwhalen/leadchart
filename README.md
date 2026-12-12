@@ -22,7 +22,7 @@ pip install "leadchart[all]"     # + music21 (MusicXML, ABC, MIDI, RomanText, in
 
 ## Formats
 
-Casts are edges on an [`i2.castgraph`](https://github.com/i2mint/i2) `TransformationGraph`, with the lead sheet as the hub; `lc.cast(obj, to_kind)` takes the cheapest path. Edges whose codec is an optional extra appear only when it is installed.
+Casts are edges on an [`i2.castgraph`](https://github.com/i2mint/i2) `TransformationGraph`, with the lead sheet as the hub; `lc.cast(obj, to_kind)` takes the cheapest path. Each kind has a detector, so `lc.cast(obj)` recognises what it is given, and a new format is one `lc.register_kind(...)` plus an edge. Edges whose codec is an optional extra appear only when it is installed, and `import leadchart` never imports it.
 
 | Kind | Read | Write | Codec |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Casts are edges on an [`i2.castgraph`](https://github.com/i2mint/i2) `Transforma
 
 For scores without an explicit lead sheet (`leadchart.infer`):
 
-- **key finding**: Krumhansl–Schmuckler (Krumhansl–Kessler, Temperley or Albrecht–Shanahan profiles), global or windowed for local keys, with a confidence from the margin over the runner-up key;
+- **key finding**: Krumhansl–Schmuckler (Krumhansl–Kessler, Temperley or Albrecht–Shanahan profiles), global or windowed for local keys, with a confidence from the margin over the runner-up key (a ranking, not a calibrated probability); when a source names only the tonic, its mode is inferred the same way (`KeyRegion.mode_source == "inferred"`);
 - **melody extraction**: melody-track identification (track name, then register and monophony), skyline (top voice);
 - **harmonic reduction**: music21 `chordify`, one chord per change, labelled as Roman numerals (confidence 0.5).
 
