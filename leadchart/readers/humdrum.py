@@ -33,6 +33,7 @@ from typing import List, Optional, Tuple, Union
 from chordsym import parse_chord, slash_bass
 from chordsym.parse import chord_tones
 
+from leadchart import theory
 from leadchart.model import (
     Chord,
     KeyRegion,
@@ -47,7 +48,7 @@ from leadchart.model import (
 KIND = "humdrum"
 #: A **recip duration, after any tie/slur/phrase/beam openers: ``8``, ``4.``, ``3%2``.
 _RECIP = re.compile(r"^[\[\(\{&<>_]*(\d+)(?:%(\d+))?(\.*)")
-_KEY = re.compile(r"^\*([A-Ga-g])([#-]*):(\w*)$")
+_KEY = re.compile(r"^\*([A-Ga-g])([#-]*):([a-z]*)((?:[#-]\d)*)$")  # *a:#6#7 too
 _METER = re.compile(r"^\*M(\d+)/(\d+)$")
 _TB = re.compile(r"^\*tb(.+)$")
 _MODES = {
@@ -108,12 +109,25 @@ def _is_rest(token: str) -> bool:
     return "r" in re.sub(r"[a-gA-G#\-]", "", token)
 
 
-def _key(match) -> KeyRegion:
-    letter, acc, mode = match.groups()
+def _key(match):
+    """``(tonic, scale)`` of ``*a:``, ``*E-:mix``, or ``*a:#6#7`` (degrees altered).
+
+    >>> import re
+    >>> _key(_KEY.match("*a:#6#7"))[1].pcs, _key(_KEY.match("*E-:mix"))[1].name
+    ((0, 2, 3, 5, 7, 9, 11), 'mixolydian')
+    """
+    letter, acc, mode, alterations = match.groups()
     tonic = (pitch_class(letter.upper()) + acc.count("#") - acc.count("-")) % 12
     name = _MODES.get(mode[:3].lower()) if mode else None
-    name = name or ("ionian" if letter.isupper() else "aeolian")
-    return tonic, Scale.named(name)
+    scale = Scale.named(name or ("ionian" if letter.isupper() else "aeolian"))
+    if alterations:
+        pcs = list(scale.pcs)
+        for sign, degree in re.findall(r"([#-])(\d)", alterations):
+            i = int(degree) - 1
+            pcs[i] = (pcs[i] + (1 if sign == "#" else -1)) % 12
+        pcs = tuple(sorted(pcs))
+        scale = Scale(pcs, theory.scale_name_of(pcs) or f"{scale.name}{alterations}")
+    return tonic, scale
 
 
 def _harte_chord(token: str):
@@ -261,12 +275,15 @@ def read(
                     label = label.split(">", 1)[1] if ">" in label else label
                     if t not in sections or rank < sections[t][0]:
                         sections[t] = (rank, label)
-                elif i != primary:
-                    continue
                 elif m := _KEY.match(tok):
+                    # the melody's spine wins; another spine's key only fills a gap
+                    if i != primary and any(k[0] == t for k in keys):
+                        continue
                     tonic, scale = _key(m)
                     explicit_mode |= m.group(1).islower() or bool(m.group(3))
                     keys = [k for k in keys if k[0] != t] + [(t, tonic, scale)]
+                elif i != primary:
+                    continue
                 elif m := _METER.match(tok):
                     num, den = int(m.group(1)), int(m.group(2))
                     meters = [x for x in meters if x[0] != t] + [(t, num, den)]
