@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "leadchart"
-version = "0.0.1"
+version = "0.0.2"
 description = "One lead-sheet model (key, meter, sections, chords, melody, all beat-timed) and format casts to it on i2.castgraph"
 readme = "README.md"
 requires-python = ">=3.10"
