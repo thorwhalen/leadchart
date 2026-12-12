@@ -1,0 +1,146 @@
+"""Readers and casts on small synthetic inputs (no corpus downloads)."""
+
+import pytest
+
+import leadchart as lc
+from leadchart.readers import humdrum, hooktheory
+
+# A Hooktheory segment record in the shape scoreseek's HooktheorySource writes.
+HOOK = {
+    "id": "abc",
+    "meta": {"artist": "The Beatles", "song": "Let It Be", "section": "Verse"},
+    "youtube": {"id": "yt"},
+    "json": {
+        "keys": [{"beat": 1, "scale": "major", "tonic": "C"}],
+        "notes": [
+            {"sd": "5", "octave": 0, "beat": 1, "duration": 1, "isRest": False},
+            {"sd": "6", "octave": 0, "beat": 2, "duration": 1, "isRest": False},
+            {"sd": "3", "octave": 0, "beat": 5, "duration": 2, "isRest": False},
+        ],
+        "chords": [
+            {"root": 1, "beat": 1, "duration": 4, "type": 5, "inversion": 0},
+            {
+                "root": 5,
+                "beat": 5,
+                "duration": 4,
+                "type": 5,
+                "inversion": 0,
+                "applied": 5,
+            },
+        ],
+        "meters": [{"beat": 1, "numBeats": 4, "beatUnit": 1}],
+    },
+    "annotations": {
+        "keys": [
+            {
+                "beat": 0,
+                "tonic_pitch_class": 0,
+                "scale_degree_intervals": [2, 2, 1, 2, 2, 2],
+            }
+        ],
+        "meters": [{"beat": 0, "beats_per_bar": 4, "beat_unit": 4}],
+        "melody": [
+            {"onset": 0, "offset": 1, "octave": 0, "pitch_class": 7},
+            {"onset": 1, "offset": 2, "octave": 0, "pitch_class": 9},
+            {"onset": 4, "offset": 6, "octave": 0, "pitch_class": 4},
+        ],
+        "harmony": [
+            {
+                "onset": 0,
+                "offset": 4,
+                "root_pitch_class": 0,
+                "root_position_intervals": [4, 3],
+                "inversion": 0,
+            },
+            {
+                "onset": 4,
+                "offset": 8,
+                "root_pitch_class": 2,
+                "root_position_intervals": [4, 3],
+                "inversion": 0,
+            },
+        ],
+    },
+    "alignment": {"refined": {"beats": [0, 8], "times": [10.0, 14.0]}},
+}
+
+
+def test_hooktheory_simplified_with_functional_extras():
+    s = hooktheory.read(HOOK)
+    assert [s.scale_degree(n) for n in s.notes] == ["5", "6", "3"]
+    assert [s.roman(c) for c in s.chords] == ["I", "II/V"]  # V/V, major-referenced
+    assert s.sections[0].label == "Verse" and s.meta["title"] == "Let It Be"
+    assert s.seconds(4) == 12.0
+
+
+def test_hooktheory_raw_alone_skips_applied_chords():
+    raw = {k: v for k, v in HOOK.items() if k != "annotations"}
+    s = hooktheory.read(raw)
+    assert [s.scale_degree(n) for n in s.notes] == ["5", "6", "3"]
+    assert [s.roman(c) for c in s.chords] == ["I"] and s.meta["skipped_chords"] == 1
+
+
+HUM = """!!!OTL: Test Song
+!!!COC: Nobody
+**harm\t**harte\t**kern\t**timestamp
+*>Verse\t*>Verse\t*>Verse\t*>Verse
+*M4/4\t*M4/4\t*M4/4\t*
+*C:\t*C:\t*C:\t*
+*tb4\t*tb4\t*tb4\t*
+I\tC:maj\t.\t0.0
+.\t.\tg\t.
+.\t.\ta\t.
+.\t.\t.\t.
+=2\t=2\t=2\t=2
+V7\tG:7\t[b\t2.0
+.\t.\tb]\t.
+*>Chorus\t*>Chorus\t*>Chorus\t*>Chorus
+-VII\tBb:maj\tcc\t3.0
+.\t.\tr\t.
+*-\t*-\t*-\t*-
+"""
+
+
+def test_humdrum_timebase_grid():
+    s = humdrum.read(HUM)
+    assert [(n.onset, n.offset, n.pitch) for n in s.notes] == [
+        (1.0, 2.0, 67),
+        (2.0, 4.0, 69),  # sustains over the null row
+        (4.0, 6.0, 71),  # the tie extends it
+        (6.0, 7.0, 72),  # ended by the rest
+    ]
+    assert [(c.source_rn, s.roman(c)) for c in s.chords] == [
+        ("I", "I"),
+        ("V7", "V7"),
+        ("-VII", "bVII"),
+    ]
+    assert [x.label for x in s.sections] == ["Verse", "Chorus"]
+    assert s.meta["title"] == "Test Song" and s.seconds(6.0) == 3.0
+
+
+def test_humdrum_durations_without_timebase():
+    text = "**harm\t**kern\n*C:\t*C:\n2I\t4c\n.\t4e\n2V\t2d\n*-\t*-\n"
+    s = humdrum.read(text)
+    assert [(n.onset, n.pitch) for n in s.notes] == [(0.0, 60), (1.0, 64), (2.0, 62)]
+    assert [(c.onset, c.offset) for c in s.chords] == [(0.0, 2.0), (2.0, 4.0)]
+
+
+def test_cast_round_trips_and_kinds(tmp_path):
+    s = lc.cast(HOOK)
+    assert lc.cast(lc.cast(s, "leadsheet_dict")) == s
+    p = tmp_path / "x.hum"
+    p.write_text(HUM)
+    assert lc.kind_of(p) == "humdrum_path" and lc.cast(p).meta["title"] == "Test Song"
+    with pytest.raises(TypeError):
+        lc.kind_of(object())
+
+
+def test_midi_write_then_read_back(tmp_path):
+    pytest.importorskip("mido")
+    pytest.importorskip("music21")
+    s = lc.cast(HOOK)
+    path = tmp_path / "x.mid"
+    path.write_bytes(lc.cast(s, "midi_bytes"))
+    back = lc.cast(path)
+    assert [n.pitch for n in back.notes] == [n.pitch for n in s.notes]
+    assert all(c.confidence == 0.5 for c in back.chords)  # inferred by reduction
