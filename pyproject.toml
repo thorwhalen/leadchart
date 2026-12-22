@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Multimedia :: Sound/Audio :: Analysis",
 ]
-dependencies = ["i2>=0.1.102", "chordsym>=0.0.12", "chordseq>=0.0.4"]
+dependencies = ["i2>=0.1.102", "chordsym>=0.0.13", "chordseq>=0.0.4"]
 
 [project.optional-dependencies]
 music21 = ["music21>=9"]
