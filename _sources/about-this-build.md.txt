@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-12 23:17 UTC** from commit <a href="https://github.com/thorwhalen/leadchart/commit/f9024f66aeb0bbc8964bba9d674f1fca5b098b0f"><code>f9024f6</code></a> on branch <code>main</code>, for **leadchart 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-22 03:48 UTC** from commit <a href="https://github.com/thorwhalen/leadchart/commit/6a030b99629136f803ef197df7d1237edd64f347"><code>6a030b9</code></a> on branch <code>main</code>, for **leadchart 0.0.2** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install leadchart` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/leadchart/commit/f9024f66aeb0bbc8964bba9d674f1fca5b098b0f"><code>f9024f66aeb0bbc8964bba9d674f1fca5b098b0f</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/leadchart/commit/6a030b99629136f803ef197df7d1237edd64f347"><code>6a030b99629136f803ef197df7d1237edd64f347</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/leadchart</code> |
-| Run | <a href="https://github.com/thorwhalen/leadchart/actions/runs/49039127450">49039127450</a> |
+| Run | <a href="https://github.com/thorwhalen/leadchart/actions/runs/50966012236">50966012236</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>f9024f66aeb0bbc8964bba9d674f1fca5b098b0f</code> (in the history of the built commit) |
+| Event commit | <code>6a030b99629136f803ef197df7d1237edd64f347</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-<code>leadchart</code> is not on PyPI.
+Latest release: <a href="https://pypi.org/project/leadchart/0.0.3/">0.0.3</a>, newer than the documented version (0.0.2).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout f9024f66aeb0bbc8964bba9d674f1fca5b098b0f
+git checkout 6a030b99629136f803ef197df7d1237edd64f347
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

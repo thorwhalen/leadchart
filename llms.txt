@@ -2,23 +2,22 @@
 
 > One lead-sheet model (key, meter, sections, chords, melody, all beat-timed) and format casts to it on i2.castgraph
 
-
 ## Pages
 
-- [leadchart](index.html.md): One &#42;&#42;lead-sheet model&#42;&#42; for melody-over-harmony analysis, and &#42;&#42;format casts&#42;&#42; to it.
-- [API reference](api.html.md): | &#96;leadchart&#96;   | leadchart: one lead-sheet model for melody-over-harmony analysis, and casts to it....
+- [leadchart](index.html.md): One lead-sheet model for melody-over-harmony analysis, and format casts to it.
+- [API reference](api.html.md): | leadchart | leadchart: one lead-sheet model for melody-over-harmony analysis, and casts to it. |
 - [leadchart](_autosummary/leadchart.html.md): leadchart: one lead-sheet model for melody-over-harmony analysis, and casts to it.
 - [leadchart.theory](_autosummary/leadchart.theory.html.md): Scales, scale degrees and the role of a note over a chord, for any scale.
 - [leadchart.infer](_autosummary/leadchart.infer.html.md): Inference for scores without an explicit lead sheet, each result with a confidence.
-- [leadchart.casts](_autosummary/leadchart.casts.html.md): The format cast graph: kinds and edges on an &#96;i2.castgraph.TransformationGraph&#96;.
+- [leadchart.casts](_autosummary/leadchart.casts.html.md): The format cast graph: kinds and edges on an i2.castgraph.TransformationGraph.
 - [leadchart.model](_autosummary/leadchart.model.html.md): The lead-sheet model: key regions, meter, sections, chords and melody, beat-timed.
-- [leadchart.readers](_autosummary/leadchart.readers.html.md): Readers from source formats to a &#96;LeadSheet&#96;.
-- [leadchart.readers.hooktheory](_autosummary/leadchart.readers.hooktheory.html.md): Read a Hooktheory TheoryTab segment (Sheet Sage release) into a &#96;LeadSheet&#96;.
-- [leadchart.readers.humdrum](_autosummary/leadchart.readers.humdrum.html.md): Read a Humdrum lead sheet (&#96;&#42;&#42;kern&#96; melody + &#96;&#42;&#42;harm&#96;/&#96;&#42;&#42;harte&#96; harmony).
+- [leadchart.readers](_autosummary/leadchart.readers.html.md): Readers from source formats to a LeadSheet.
+- [leadchart.readers.hooktheory](_autosummary/leadchart.readers.hooktheory.html.md): Read a Hooktheory TheoryTab segment (Sheet Sage release) into a LeadSheet.
+- [leadchart.readers.humdrum](_autosummary/leadchart.readers.humdrum.html.md): Read a Humdrum lead sheet (&#42;&#42;kern melody + &#42;&#42;harm/&#42;&#42;harte harmony).
 - [leadchart.readers.music21_reader](_autosummary/leadchart.readers.music21_reader.html.md): Read any score music21 reads (MusicXML/MXL, ABC, MIDI, RomanText, kern) into a lead sheet.
-- [leadchart.writers](_autosummary/leadchart.writers.html.md): Writers from a &#96;LeadSheet&#96; to other formats.
-- [leadchart.writers.midi](_autosummary/leadchart.writers.midi.html.md): Write a lead sheet as a two-track MIDI file (melody, chords), with &#96;mido&#96;.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-12 23:17 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [leadchart.writers](_autosummary/leadchart.writers.html.md): Writers from a LeadSheet to other formats.
+- [leadchart.writers.midi](_autosummary/leadchart.writers.midi.html.md): Write a lead sheet as a two-track MIDI file (melody, chords), with mido.
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 03:48 UTC from commit 6a030b9 on branch main, for leadcha...
 
 ## Optional
 

@@ -265,8 +265,8 @@
 <span id="leadchart-infer"></span><h1>leadchart.infer<a class="headerlink" href="#module-leadchart.infer" title="Link to this heading">¶</a></h1>
 <p>Inference for scores without an explicit lead sheet, each result with a confidence.</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#leadchart.infer.find_key" title="leadchart.infer.find_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_key()</span></code></a> and <a class="reference internal" href="#leadchart.infer.local_keys" title="leadchart.infer.local_keys"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_keys()</span></code></a>: Krumhansl-Schmuckler key finding (the
-correlation of a duration-weighted pitch-class profile with rotated key profiles),
+<li><p><a class="reference internal" href="#leadchart.infer.find_key" title="leadchart.infer.find_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_key()</span></code></a> and <a class="reference internal" href="#leadchart.infer.local_keys" title="leadchart.infer.local_keys"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_keys()</span></code></a>: Krumhansl-Schmuckler key finding, from
+chordsym (the correlation of a duration-weighted pitch-class profile with rotated key profiles),
 global or windowed; the confidence is the margin between the best and the second
 best correlation. Profiles are a parameter (Krumhansl-Kessler by default;
 Temperley’s and Albrecht-Shanahan’s are included).</p></li>
@@ -301,7 +301,7 @@ score of register, monophony and note density.</p></li>
 <td><p>The best key for <code class="docutils literal notranslate"><span class="pre">notes</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#leadchart.infer.key_scores" title="leadchart.infer.key_scores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_scores</span></code></a>(hist, *[, profile])</p></td>
-<td><p>All 24 <code class="docutils literal notranslate"><span class="pre">(correlation,</span> <span class="pre">tonic_pc,</span> <span class="pre">mode)</span></code> scores, best first.</p></td>
+<td><p>All 24 <code class="docutils literal notranslate"><span class="pre">(correlation,</span> <span class="pre">tonic_pc,</span> <span class="pre">mode)</span></code> scores, best first (<code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.key_scores()</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.infer.local_keys" title="leadchart.infer.local_keys"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_keys</span></code></a>(notes, *[, window, hop, profile])</p></td>
 <td><p>Windowed key finding: one region per run of windows that agree on the key.</p></td>
@@ -321,10 +321,12 @@ score of register, monophony and note density.</p></li>
 <dl class="py data">
 <dt class="sig sig-object py" id="leadchart.infer.PROFILES">
 <span class="sig-prename descclassname"><span class="pre">leadchart.infer.</span></span><span class="sig-name descname"><span class="pre">PROFILES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'albrecht_shanahan':</span> <span class="pre">((0.238,</span> <span class="pre">0.006,</span> <span class="pre">0.111,</span> <span class="pre">0.006,</span> <span class="pre">0.137,</span> <span class="pre">0.094,</span> <span class="pre">0.016,</span> <span class="pre">0.214,</span> <span class="pre">0.009,</span> <span class="pre">0.08,</span> <span class="pre">0.008,</span> <span class="pre">0.081),</span> <span class="pre">(0.22,</span> <span class="pre">0.006,</span> <span class="pre">0.104,</span> <span class="pre">0.123,</span> <span class="pre">0.019,</span> <span class="pre">0.103,</span> <span class="pre">0.012,</span> <span class="pre">0.214,</span> <span class="pre">0.062,</span> <span class="pre">0.022,</span> <span class="pre">0.061,</span> <span class="pre">0.052)),</span> <span class="pre">'krumhansl_kessler':</span> <span class="pre">((6.35,</span> <span class="pre">2.23,</span> <span class="pre">3.48,</span> <span class="pre">2.33,</span> <span class="pre">4.38,</span> <span class="pre">4.09,</span> <span class="pre">2.52,</span> <span class="pre">5.19,</span> <span class="pre">2.39,</span> <span class="pre">3.66,</span> <span class="pre">2.29,</span> <span class="pre">2.88),</span> <span class="pre">(6.33,</span> <span class="pre">2.68,</span> <span class="pre">3.52,</span> <span class="pre">5.38,</span> <span class="pre">2.6,</span> <span class="pre">3.53,</span> <span class="pre">2.54,</span> <span class="pre">4.75,</span> <span class="pre">3.98,</span> <span class="pre">2.69,</span> <span class="pre">3.34,</span> <span class="pre">3.17)),</span> <span class="pre">'temperley':</span> <span class="pre">((5.0,</span> <span class="pre">2.0,</span> <span class="pre">3.5,</span> <span class="pre">2.0,</span> <span class="pre">4.5,</span> <span class="pre">4.0,</span> <span class="pre">2.0,</span> <span class="pre">4.5,</span> <span class="pre">2.0,</span> <span class="pre">3.5,</span> <span class="pre">1.5,</span> <span class="pre">4.0),</span> <span class="pre">(5.0,</span> <span class="pre">2.0,</span> <span class="pre">3.5,</span> <span class="pre">4.5,</span> <span class="pre">2.0,</span> <span class="pre">4.0,</span> <span class="pre">2.0,</span> <span class="pre">4.5,</span> <span class="pre">3.5,</span> <span class="pre">2.0,</span> <span class="pre">1.5,</span> <span class="pre">4.0))}</span></span><a class="headerlink" href="#leadchart.infer.PROFILES" title="Link to this definition">¶</a></dt>
-<dd><p>(major, minor) weights for scale degrees 0..11 above the tonic.</p>
+<dd><p>(major, minor) weights for scale degrees 0..11 above the tonic.
+Add or replace one here to use it by name: 12 finite weights each, none negative
+(adding a constant to all of them changes no score).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Key profiles</p>
+<dd class="field-odd"><p>Key profiles, from chordsym</p>
 </dd>
 </dl>
 </dd></dl>
@@ -348,7 +350,7 @@ scored 0.8-1.0 are right about 70% of the time).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="leadchart.infer.key_scores">
 <span class="sig-prename descclassname"><span class="pre">leadchart.infer.</span></span><span class="sig-name descname"><span class="pre">key_scores</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hist</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'krumhansl_kessler'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/infer.html#key_scores"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.infer.key_scores" title="Link to this definition">¶</a></dt>
-<dd><p>All 24 <code class="docutils literal notranslate"><span class="pre">(correlation,</span> <span class="pre">tonic_pc,</span> <span class="pre">mode)</span></code> scores, best first.</p>
+<dd><p>All 24 <code class="docutils literal notranslate"><span class="pre">(correlation,</span> <span class="pre">tonic_pc,</span> <span class="pre">mode)</span></code> scores, best first (<code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.key_scores()</span></code>).</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -472,7 +474,7 @@ monophony (few overlapping notes) and density; confidence is the score’s margi
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=f539c95a"></script>
+</div><script src="../_static/documentation_options.js?v=d58853b1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -43,7 +43,7 @@ The MIDI number of a `**kern` token (`c` = 60, `cc` = 72, `C` = 48), or None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### leadchart.readers.humdrum.read(source, , harm_spine=0, mode='auto', note_cap_bars=1.0)
+### leadchart.readers.humdrum.read(source, `*`, harm_spine=0, mode='auto', note_cap_bars=1.0)
 
 A lead sheet from a Humdrum file (path) or its text.
 

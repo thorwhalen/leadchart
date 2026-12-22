@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-12T23:17:43Z",
+  "built_at": "2026-12-22T03:48:00Z",
   "package": {
     "name": "leadchart",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "display_name": "leadchart",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
-    "short_commit": "f9024f6",
+    "commit": "6a030b99629136f803ef197df7d1237edd64f347",
+    "short_commit": "6a030b9",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/leadchart",
-    "commit_url": "https://github.com/thorwhalen/leadchart/commit/f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
+    "commit_url": "https://github.com/thorwhalen/leadchart/commit/6a030b99629136f803ef197df7d1237edd64f347",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/leadchart",
-    "sha": "f9024f66aeb0bbc8964bba9d674f1fca5b098b0f",
+    "sha": "6a030b99629136f803ef197df7d1237edd64f347",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "49039127450",
-    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/49039127450",
+    "run_id": "50966012236",
+    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/50966012236",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": null,
-    "relation": "unknown",
+    "latest": "0.0.3",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout f9024f66aeb0bbc8964bba9d674f1fca5b098b0f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout 6a030b99629136f803ef197df7d1237edd64f347\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install leadchart` gives newer code than these docs describe."
+    ]
   }
 }

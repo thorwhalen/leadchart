@@ -219,7 +219,7 @@ The chord’s major-referenced Roman numeral in its local key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### scale_degree(note, , reference=None)
+#### scale_degree(note, `*`, reference=None)
 
 The note’s scale-degree label in its local key (major-referenced by default).
 
@@ -292,7 +292,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A labelled span: `Verse`, `Chorus`… as the source names it.
 
-### leadchart.cast(obj, to_kind='leadsheet', , from_kind=None, graph=None, \*\*context)
+### leadchart.cast(obj, to_kind='leadsheet', `*`, from_kind=None, graph=None, \*\*context)
 
 Cast `obj` to `to_kind` (default: a lead sheet) along the cheapest path.
 
@@ -327,7 +327,7 @@ A fresh cast graph with every registered kind and every edge whose codec is inst
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### leadchart.register_kind(kind, detect, , priority=0)
+### leadchart.register_kind(kind, detect, `*`, priority=0)
 
 Make [`kind_of()`](#leadchart.kind_of) recognise `kind` (and add it to graphs made afterwards).
 

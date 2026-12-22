@@ -23,7 +23,7 @@ Times are music21 offsets (quarter notes).
 | [`parse`](#leadchart.readers.music21_reader.parse)(source, \*\*kwargs)       | Parse a file path (or music21-parsable text) into a music21 Score.                 |
 | [`read`](#leadchart.readers.music21_reader.read)(source, \*\*kwargs)        | A lead sheet from a file music21 can parse (MusicXML, ABC, MIDI, RomanText, kern). |
 
-### leadchart.readers.music21_reader.from_score(score, , meta=None)
+### leadchart.readers.music21_reader.from_score(score, `*`, meta=None)
 
 A lead sheet from a music21 Score (or Stream).
 

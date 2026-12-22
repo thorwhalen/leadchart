@@ -51,7 +51,7 @@ TypeError: Unknown music format for dict: ...
 | [`make_graph`](#leadchart.casts.make_graph)()                                | A fresh cast graph with every registered kind and every edge whose codec is installed.                                   |
 | [`register_kind`](#leadchart.casts.register_kind)(kind, detect, \*[, priority]) | Make [`kind_of()`](#leadchart.casts.kind_of) recognise `kind` (and add it to graphs made afterwards). |
 
-### leadchart.casts.cast(obj, to_kind='leadsheet', , from_kind=None, graph=None, \*\*context)
+### leadchart.casts.cast(obj, to_kind='leadsheet', `*`, from_kind=None, graph=None, \*\*context)
 
 Cast `obj` to `to_kind` (default: a lead sheet) along the cheapest path.
 
@@ -83,6 +83,6 @@ A fresh cast graph with every registered kind and every edge whose codec is inst
 * **Return type:**
   `TransformationGraph`
 
-### leadchart.casts.register_kind(kind, detect, , priority=0)
+### leadchart.casts.register_kind(kind, detect, `*`, priority=0)
 
 Make [`kind_of()`](#leadchart.casts.kind_of) recognise `kind` (and add it to graphs made afterwards).

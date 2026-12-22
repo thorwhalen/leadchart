@@ -437,7 +437,7 @@
 <span class="sd">    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration);</span>
 <span class="sd">    otherwise the pitch content's fit to the major and minor key profiles.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">leadchart.infer</span><span class="w"> </span><span class="kn">import</span> <span class="n">PROFILES</span><span class="p">,</span> <span class="n">_corr</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">leadchart.infer</span><span class="w"> </span><span class="kn">import</span> <span class="n">key_scores</span>
 
     <span class="n">major_t</span> <span class="o">=</span> <span class="n">minor_t</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">for</span> <span class="n">o</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">pcs</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
@@ -463,8 +463,8 @@
                 <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">hist</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">Scale</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="s2">"ionian"</span><span class="p">),</span> <span class="mf">0.0</span>
-    <span class="n">major</span><span class="p">,</span> <span class="n">minor</span> <span class="o">=</span> <span class="n">PROFILES</span><span class="p">[</span><span class="s2">"krumhansl_kessler"</span><span class="p">]</span>
-    <span class="n">r_major</span><span class="p">,</span> <span class="n">r_minor</span> <span class="o">=</span> <span class="n">_corr</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">major</span><span class="p">),</span> <span class="n">_corr</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">minor</span><span class="p">)</span>
+    <span class="n">at_tonic</span> <span class="o">=</span> <span class="p">{</span><span class="n">mode</span><span class="p">:</span> <span class="n">fit</span> <span class="k">for</span> <span class="n">fit</span><span class="p">,</span> <span class="n">pc</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">key_scores</span><span class="p">(</span><span class="n">hist</span><span class="p">)</span> <span class="k">if</span> <span class="n">pc</span> <span class="o">==</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="n">r_major</span><span class="p">,</span> <span class="n">r_minor</span> <span class="o">=</span> <span class="n">at_tonic</span><span class="p">[</span><span class="s2">"ionian"</span><span class="p">],</span> <span class="n">at_tonic</span><span class="p">[</span><span class="s2">"aeolian"</span><span class="p">]</span>
     <span class="n">name</span> <span class="o">=</span> <span class="s2">"ionian"</span> <span class="k">if</span> <span class="n">r_major</span> <span class="o">&gt;=</span> <span class="n">r_minor</span> <span class="k">else</span> <span class="s2">"aeolian"</span>
     <span class="k">return</span> <span class="n">Scale</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">r_major</span> <span class="o">-</span> <span class="n">r_minor</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.2</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
 
@@ -771,7 +771,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=f539c95a"></script>
+</div><script src="../../../_static/documentation_options.js?v=d58853b1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

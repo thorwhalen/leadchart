@@ -13,13 +13,13 @@ the same sound in major and in minor (the convention of RS200, CoCoPops `**harm`
 Huron’s *Sweet Anticipation*). Pass `reference=` the local scale for mode-relative
 labels (Hooktheory’s: `#7` is the leading tone in Aeolian).
 
-**A note over a chord** (`note_over_chord`, rules version `RULES_VERSION`):
+**A note over a chord** (`note_over_chord`, from chordsym, rules version `RULES_VERSION`):
 a chord tone is `R 3 5 7` (or `b3`, `b5`, `#5`, `6` for the chord’s own
 tones); otherwise the note is named as an upper structure (`b9 9 #9 11 #11 b13 13`)
 and classed by the chord-scale rule: a tone a \*\*half step above a chord tone is an
 avoid note\*\*, one a whole step above is an available **tension**, altered tensions
 (`b9 #9 #11 b13`) are available on dominant sevenths only; an unstated seventh is a
-tension.
+tension. Every rule is in `chordsym.over_chord`.
 
 ```pycon
 >>> sd_label(10), sd_label(10, tonic=0, reference=AEOLIAN)
@@ -49,7 +49,7 @@ tension.
 | [`chord_quality`](#leadchart.theory.chord_quality)(chord)                       | The triad family of a chord: `maj min dim aug sus2 sus4 5` or `none`.           |
 | [`chord_seventh`](#leadchart.theory.chord_seventh)(chord)                       | The seventh a chord states: `none b7 maj7 bb7` (`6` for a sixth chord).         |
 | [`chord_tone_name`](#leadchart.theory.chord_tone_name)(iv, chord)                 | The name of a chord's tone `iv` semitones above its root, in that chord.        |
-| [`note_over_chord`](#leadchart.theory.note_over_chord)(pitch, \*, root, chord)    | `(role, class)` of a note over a chord (rules version `RULES_VERSION`).         |
+| [`note_over_chord`](#leadchart.theory.note_over_chord)(pitch, \*, root, chord)    | `(role, class)` of `pitch` over a chord: see the module's rules.                |
 | [`numeral_root`](#leadchart.theory.numeral_root)(numeral)                      | Semitones above the tonic of a numeral's root (major-referenced).               |
 | [`roman_numeral`](#leadchart.theory.roman_numeral)(root_semi, chord, \*[, ...]) | A major-referenced Roman numeral: `<root><case><suffix><inversion>[/<target>]`. |
 | [`scale_name_of`](#leadchart.theory.scale_name_of)(pcs)                         | The registry name of a set of offsets, or `""` when it is not a known scale.    |
@@ -101,29 +101,19 @@ The name of a chord’s tone `iv` semitones above its root, in that chord.
 ```pycon
 >>> [chord_tone_name(i, (0, 4, 7, 10, 3)) for i in (0, 4, 7, 10, 3)]
 ['R', '3', '5', 'b7', '#9']
->>> chord_tone_name(9, (0, 3, 6, 9)), chord_tone_name(5, (0, 5, 7)), chord_tone_name(11, (0, 4, 7, 11))
-('bb7', '4', '7')
 ```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### leadchart.theory.note_over_chord(pitch, , root, chord)
+### leadchart.theory.note_over_chord(pitch, `*`, root, chord)
 
-`(role, class)` of a note over a chord (rules version `RULES_VERSION`).
+`(role, class)` of `pitch` over a chord: see the module’s rules.
 
-`chord` is the chord’s tones as semitones above its root (`(0, 4, 7, 10)` for a
-dominant seventh). `class` is `chord_tone`, `tension`, `avoid` or
-`outside`, by the chord-scale rules:
-
-* avoid: a half step above a chord tone (`11` over major, `b13` over minor,
-  `b9` over anything but a dominant), and the third over a sus4 chord;
-* altered tensions (`b9 #9 #11 b13`) are tensions over a dominant (`3` or
-  `sus4` with `b7`), and outside elsewhere, except the Lydian `#11` over a
-  major chord and `b13` over a half-diminished chord;
-* an unstated seventh (`b7` or `7` over a triad) is a tension.
-
-Whether an `outside` note is a blue note of the key is a key-level question.
+`pitch` and `root` are pitch classes or MIDI notes (only their difference counts);
+`chord` is the chord’s tones as semitones above its root, `(0, 4, 7, 10)` for a
+dominant seventh. `class` is `chord_tone`, `tension`, `avoid` or `outside`.
+All are whole numbers (a float raises TypeError).
 
 ```pycon
 >>> note_over_chord(65, root=60, chord=(0, 4, 7)), note_over_chord(70, root=60, chord=(0, 3, 6, 9))
@@ -133,7 +123,7 @@ Whether an `outside` note is a blue note of the key is a key-level question.
 ```
 
 * **Return type:**
-  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### leadchart.theory.numeral_root(numeral)
 
@@ -147,7 +137,7 @@ Semitones above the tonic of a numeral’s root (major-referenced).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### leadchart.theory.roman_numeral(root_semi, chord, , inversion=0, target=None)
+### leadchart.theory.roman_numeral(root_semi, chord, `*`, inversion=0, target=None)
 
 A major-referenced Roman numeral: `<root><case><suffix><inversion>[/<target>]`.
 
@@ -188,7 +178,7 @@ The semitone offsets of a scale by name (case, spaces, `-`, camelCase ignored).
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### leadchart.theory.sd_label(sd_semi, , tonic=0, reference=(0, 2, 4, 5, 7, 9, 11))
+### leadchart.theory.sd_label(sd_semi, `*`, tonic=0, reference=(0, 2, 4, 5, 7, 9, 11))
 
 The scale-degree label of a pitch (or semitones above `tonic`).
 

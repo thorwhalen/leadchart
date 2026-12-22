@@ -224,7 +224,7 @@ The chord’s major-referenced Roman numeral in its local key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### scale_degree(note, , reference=None)
+#### scale_degree(note, `*`, reference=None)
 
 The note’s scale-degree label in its local key (major-referenced by default).
 
