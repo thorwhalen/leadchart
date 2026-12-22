@@ -176,7 +176,7 @@ def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
     The tonic chord decides when there is one (``I`` or ``i``, weighted by duration);
     otherwise the pitch content's fit to the major and minor key profiles.
     """
-    from leadchart.infer import PROFILES, _corr
+    from leadchart.infer import key_scores
 
     major_t = minor_t = 0.0
     for o, e, root, pcs, *_ in chords:
@@ -202,8 +202,8 @@ def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
                 )
     if not any(hist):
         return Scale.named("ionian"), 0.0
-    major, minor = PROFILES["krumhansl_kessler"]
-    r_major, r_minor = _corr(hist, major), _corr(hist, minor)
+    at_tonic = {mode: fit for fit, pc, mode in key_scores(hist) if pc == 0}
+    r_major, r_minor = at_tonic["ionian"], at_tonic["aeolian"]
     name = "ionian" if r_major >= r_minor else "aeolian"
     return Scale.named(name), round(min(1.0, abs(r_major - r_minor) / 0.2), 3)
 

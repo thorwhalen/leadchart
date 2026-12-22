@@ -1,7 +1,7 @@
 """Inference for scores without an explicit lead sheet, each result with a confidence.
 
-* :func:`find_key` and :func:`local_keys`: Krumhansl-Schmuckler key finding (the
-  correlation of a duration-weighted pitch-class profile with rotated key profiles),
+* :func:`find_key` and :func:`local_keys`: Krumhansl-Schmuckler key finding, from
+  chordsym (the correlation of a duration-weighted pitch-class profile with rotated key profiles),
   global or windowed; the confidence is the margin between the best and the second
   best correlation. Profiles are a parameter (Krumhansl-Kessler by default;
   Temperley's and Albrecht-Shanahan's are included).
@@ -21,51 +21,16 @@ Harmonic reduction (``chordify`` plus automatic Roman numerals) needs music21, s
 
 from __future__ import annotations
 
-import math
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+import chordsym
+from chordsym import KEY_PROFILES, Key, key_from_histogram
 
 from leadchart.model import KeyRegion, Note, Scale
 
-#: Key profiles: (major, minor) weights for scale degrees 0..11 above the tonic.
+#: Key profiles, from chordsym: (major, minor) weights for scale degrees 0..11 above the tonic.
 PROFILES: Dict[str, Tuple[Tuple[float, ...], Tuple[float, ...]]] = {
-    "krumhansl_kessler": (
-        (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88),
-        (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17),
-    ),
-    "temperley": (
-        (5.0, 2.0, 3.5, 2.0, 4.5, 4.0, 2.0, 4.5, 2.0, 3.5, 1.5, 4.0),
-        (5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0),
-    ),
-    "albrecht_shanahan": (
-        (
-            0.238,
-            0.006,
-            0.111,
-            0.006,
-            0.137,
-            0.094,
-            0.016,
-            0.214,
-            0.009,
-            0.080,
-            0.008,
-            0.081,
-        ),
-        (
-            0.220,
-            0.006,
-            0.104,
-            0.123,
-            0.019,
-            0.103,
-            0.012,
-            0.214,
-            0.062,
-            0.022,
-            0.061,
-            0.052,
-        ),
-    ),
+    name: (weights["major"], weights["minor"]) for name, weights in KEY_PROFILES.items()
 }
 
 
@@ -77,23 +42,14 @@ def pc_histogram(notes: Iterable[Note]) -> List[float]:
     return hist
 
 
-def _corr(x: Sequence[float], y: Sequence[float]) -> float:
-    mx, my = sum(x) / len(x), sum(y) / len(y)
-    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    sx = math.sqrt(sum((a - mx) ** 2 for a in x))
-    sy = math.sqrt(sum((b - my) ** 2 for b in y))
-    return sxy / (sx * sy) if sx and sy else 0.0
+def _mode(key: Key) -> str:
+    return "aeolian" if key.minor else "ionian"
 
 
 def key_scores(hist: Sequence[float], *, profile: str = "krumhansl_kessler"):
-    """All 24 ``(correlation, tonic_pc, mode)`` scores, best first."""
-    major, minor = PROFILES[profile]
-    scores = []
-    for tonic in range(12):
-        rotated = [hist[(tonic + i) % 12] for i in range(12)]
-        scores.append((_corr(rotated, major), tonic, "ionian"))
-        scores.append((_corr(rotated, minor), tonic, "aeolian"))
-    return sorted(scores, reverse=True)
+    """All 24 ``(correlation, tonic_pc, mode)`` scores, best first (:func:`chordsym.key_scores`)."""
+    scores = chordsym.key_scores(hist, profile=profile)
+    return [(fit, key.tonic, _mode(key)) for key, fit in scores]
 
 
 def find_key(
@@ -107,12 +63,12 @@ def find_key(
     results; it is not a calibrated probability (on Hooktheory melodies alone, keys
     scored 0.8-1.0 are right about 70% of the time).
     """
-    hist = pc_histogram(notes)
-    if not any(hist):
+    found = key_from_histogram(pc_histogram(notes), profile=profile)
+    if found is None:
         return None
-    (best, tonic, mode), (second, *_) = key_scores(hist, profile=profile)[:2]
-    confidence = max(best, 0.0) * min(1.0, (best - second) / 0.2)
-    return KeyRegion(onset, tonic, Scale.named(mode), confidence=round(confidence, 3))
+    key, confidence = found
+    scale = Scale.named(_mode(key))
+    return KeyRegion(onset, key.tonic, scale, confidence=round(confidence, 3))
 
 
 def local_keys(

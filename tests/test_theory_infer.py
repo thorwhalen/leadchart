@@ -4,7 +4,7 @@ from leadchart import infer, theory
 from leadchart.model import Note
 
 
-def test_note_over_chord_rules_v1():
+def test_note_over_chord_rules_v2():
     maj, dom7, minor = (0, 4, 7), (0, 4, 7, 10), (0, 3, 7)
     role = lambda p, ch: theory.note_over_chord(p, root=0, chord=ch)  # noqa: E731
     assert role(5, maj) == ("11", "avoid")
@@ -14,6 +14,12 @@ def test_note_over_chord_rules_v1():
     assert role(8, minor) == ("b13", "avoid") and role(5, minor) == ("11", "tension")
     assert role(11, dom7) == ("7", "avoid")  # natural 7 against a stated b7
     assert role(10, maj) == ("b7", "tension")  # an unstated seventh
+    assert role(10, (0, 4, 7, 11)) == (
+        "b7",
+        "outside",
+    )  # against a stated major seventh
+    assert role(2, (0, 5, 7, 10, 2)) == ("9", "chord_tone")  # the 9 of C9sus4
+    assert theory.RULES_VERSION == 2
 
 
 def test_sd_labels_major_and_mode_relative():
@@ -41,6 +47,13 @@ def test_find_key_and_skyline():
     ]
     key = infer.find_key(a_minor)
     assert (key.tonic_pc, key.scale.name) == (9, "aeolian")
+    assert infer.find_key([]) is None
+    assert infer.key_scores([1.0] * 12)[0] == (
+        0.0,
+        0,
+        "ionian",
+    )  # a tie: the lower tonic
+    assert infer.PROFILES["temperley"][0][0] == 5.0  # (major, minor), tonic first
     poly = [Note(0, 2, 60), Note(0, 2, 67), Note(1, 3, 72)]
     assert [(n.onset, n.offset, n.pitch) for n in infer.skyline(poly)] == [
         (0, 1, 67),

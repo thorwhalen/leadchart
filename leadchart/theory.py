@@ -11,13 +11,13 @@ the same sound in major and in minor (the convention of RS200, CoCoPops ``**harm
 Huron's *Sweet Anticipation*). Pass ``reference=`` the local scale for mode-relative
 labels (Hooktheory's: ``#7`` is the leading tone in Aeolian).
 
-**A note over a chord** (``note_over_chord``, rules version :data:`RULES_VERSION`):
+**A note over a chord** (``note_over_chord``, from chordsym, rules version :data:`RULES_VERSION`):
 a chord tone is ``R 3 5 7`` (or ``b3``, ``b5``, ``#5``, ``6`` for the chord's own
 tones); otherwise the note is named as an upper structure (``b9 9 #9 11 #11 b13 13``)
 and classed by the chord-scale rule: a tone a **half step above a chord tone is an
 avoid note**, one a whole step above is an available **tension**, altered tensions
 (``b9 #9 #11 b13``) are available on dominant sevenths only; an unstated seventh is a
-tension.
+tension. Every rule is in :mod:`chordsym.over_chord`.
 
 >>> sd_label(10), sd_label(10, tonic=0, reference=AEOLIAN)
 ('b7', '7')
@@ -37,7 +37,11 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Tuple
 
-RULES_VERSION = 1
+from chordsym.over_chord import (  # noqa: F401  (this module's names for them)
+    RULES_VERSION,
+    chord_tone_name,
+    note_over_chord,
+)
 
 MAJOR = IONIAN = (0, 2, 4, 5, 7, 9, 11)
 DORIAN = (0, 2, 3, 5, 7, 9, 10)
@@ -142,96 +146,6 @@ def sd_label(sd_semi: int, *, tonic: int = 0, reference: Sequence[int] = MAJOR) 
     if diff in (1, 2):
         return "#" * diff + str(number)
     return "b" * (12 - diff) + str(number)
-
-
-#: Semitones above a chord root -> upper-structure name when the note is not a chord tone.
-_UPPER_NAMES = {
-    1: "b9",
-    2: "9",
-    3: "#9",
-    4: "3",
-    5: "11",
-    6: "#11",
-    7: "5",
-    8: "b13",
-    9: "13",
-    10: "b7",
-    11: "7",
-}
-_ALTERED = {"b9", "#9", "#11", "b13"}
-
-
-def chord_tone_name(iv: int, chord: Sequence[int]) -> str:
-    """The name of a chord's tone ``iv`` semitones above its root, in that chord.
-
-    >>> [chord_tone_name(i, (0, 4, 7, 10, 3)) for i in (0, 4, 7, 10, 3)]
-    ['R', '3', '5', 'b7', '#9']
-    >>> chord_tone_name(9, (0, 3, 6, 9)), chord_tone_name(5, (0, 5, 7)), chord_tone_name(11, (0, 4, 7, 11))
-    ('bb7', '4', '7')
-    """
-    t = {c % 12 for c in chord}
-    has_third = bool(t & {3, 4})
-    seventh = bool(t & {10, 11})
-    return {
-        0: "R",
-        1: "b9",
-        2: "9" if has_third else "2",
-        3: "#9" if 4 in t else "b3",
-        4: "3",
-        5: "11" if has_third else "4",
-        6: "#11" if 7 in t else "b5",
-        7: "5",
-        8: "b13" if 7 in t else "#5",
-        9: "bb7" if {3, 6} <= t and not seventh else "13" if seventh else "6",
-        10: "b7",
-        11: "7",
-    }[iv % 12]
-
-
-def note_over_chord(pitch: int, *, root: int, chord: Sequence[int]) -> Tuple[str, str]:
-    """``(role, class)`` of a note over a chord (rules version :data:`RULES_VERSION`).
-
-    ``chord`` is the chord's tones as semitones above its root (``(0, 4, 7, 10)`` for a
-    dominant seventh). ``class`` is ``chord_tone``, ``tension``, ``avoid`` or
-    ``outside``, by the chord-scale rules:
-
-    * avoid: a half step above a chord tone (``11`` over major, ``b13`` over minor,
-      ``b9`` over anything but a dominant), and the third over a sus4 chord;
-    * altered tensions (``b9 #9 #11 b13``) are tensions over a dominant (``3`` or
-      ``sus4`` with ``b7``), and outside elsewhere, except the Lydian ``#11`` over a
-      major chord and ``b13`` over a half-diminished chord;
-    * an unstated seventh (``b7`` or ``7`` over a triad) is a tension.
-
-    Whether an ``outside`` note is a blue note of the key is a key-level question.
-
-    >>> note_over_chord(65, root=60, chord=(0, 4, 7)), note_over_chord(70, root=60, chord=(0, 3, 6, 9))
-    (('11', 'avoid'), ('b7', 'avoid'))
-    >>> note_over_chord(64, root=60, chord=(0, 5, 7)), note_over_chord(61, root=60, chord=(0, 5, 7, 10))
-    (('3', 'avoid'), ('b9', 'tension'))
-    """
-    tones = {c % 12 for c in chord}
-    iv = (pitch - root) % 12
-    if iv in tones:
-        return chord_tone_name(iv, tones), "chord_tone"
-    role = _UPPER_NAMES[iv]
-    has_major_third = 4 in tones
-    sus4 = 5 in tones and not tones & {3, 4}
-    is_dominant = 10 in tones and (has_major_third or sus4)
-    if iv == 3 and not has_major_third:
-        role = "b3"  # a minor third over a third-less (sus, power) chord
-    if iv == 4 and sus4:
-        return role, "avoid"  # the third against a suspended fourth
-    if (iv - 1) % 12 in tones and not (is_dominant and role in _ALTERED):
-        return role, "avoid"  # a half step above a chord tone
-    if iv in (10, 11) and not tones & {9, 10, 11}:
-        return role, "tension"  # an unstated seventh
-    if role in _ALTERED and not is_dominant:
-        if role == "#11" and has_major_third:
-            return role, "tension"  # Lydian #11 over a major chord
-        if role == "b13" and {3, 6} <= tones:
-            return role, "tension"  # Locrian b13 over a half-diminished chord
-        return role, "outside"
-    return role, "tension"
 
 
 def chord_quality(chord: Sequence[int]) -> str:
