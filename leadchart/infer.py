@@ -29,7 +29,8 @@ from chordsym import KEY_PROFILES, Key, key_from_histogram
 from leadchart.model import KeyRegion, Note, Scale
 
 #: Key profiles, from chordsym: (major, minor) weights for scale degrees 0..11 above the tonic.
-#: Add or replace one here to use it by name.
+#: Add or replace one here to use it by name: 12 finite weights each, none negative
+#: (adding a constant to all of them changes no score).
 PROFILES: Dict[str, Tuple[Tuple[float, ...], Tuple[float, ...]]] = {
     name: (weights["major"], weights["minor"]) for name, weights in KEY_PROFILES.items()
 }
