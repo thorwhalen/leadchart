@@ -29,6 +29,7 @@ from chordsym import KEY_PROFILES, Key, key_from_histogram
 from leadchart.model import KeyRegion, Note, Scale
 
 #: Key profiles, from chordsym: (major, minor) weights for scale degrees 0..11 above the tonic.
+#: Add or replace one here to use it by name.
 PROFILES: Dict[str, Tuple[Tuple[float, ...], Tuple[float, ...]]] = {
     name: (weights["major"], weights["minor"]) for name, weights in KEY_PROFILES.items()
 }
@@ -42,13 +43,21 @@ def pc_histogram(notes: Iterable[Note]) -> List[float]:
     return hist
 
 
+def _weights(profile: str) -> Dict[str, Tuple[float, ...]]:
+    """The named entry of :data:`PROFILES`, in the form chordsym takes."""
+    if profile not in PROFILES:
+        raise ValueError(f"Unknown key profile {profile!r}; one of {tuple(PROFILES)}")
+    major, minor = PROFILES[profile]
+    return {"major": major, "minor": minor}
+
+
 def _mode(key: Key) -> str:
     return "aeolian" if key.minor else "ionian"
 
 
 def key_scores(hist: Sequence[float], *, profile: str = "krumhansl_kessler"):
     """All 24 ``(correlation, tonic_pc, mode)`` scores, best first (:func:`chordsym.key_scores`)."""
-    scores = chordsym.key_scores(hist, profile=profile)
+    scores = chordsym.key_scores(hist, profile=_weights(profile))
     return [(fit, key.tonic, _mode(key)) for key, fit in scores]
 
 
@@ -63,7 +72,7 @@ def find_key(
     results; it is not a calibrated probability (on Hooktheory melodies alone, keys
     scored 0.8-1.0 are right about 70% of the time).
     """
-    found = key_from_histogram(pc_histogram(notes), profile=profile)
+    found = key_from_histogram(pc_histogram(notes), profile=_weights(profile))
     if found is None:
         return None
     key, confidence = found

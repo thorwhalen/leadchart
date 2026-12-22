@@ -1,5 +1,7 @@
 """Theory views and inference."""
 
+import pytest
+
 from leadchart import infer, theory
 from leadchart.model import Note
 
@@ -68,3 +70,18 @@ def test_melody_track_by_name_then_by_score():
         {"a": [Note(0, 1, 40), Note(0, 1, 44)], "b": [Note(0, 1, 67), Note(1, 2, 69)]}
     )
     assert name == "b" and 0 < conf < 0.9
+
+
+def test_a_profile_added_to_PROFILES_is_used_by_name(monkeypatch):
+    only_b = tuple(float(pc == 11) for pc in range(12))
+    monkeypatch.setitem(infer.PROFILES, "mine", (only_b, only_b))
+    one_c = [Note(0, 1, 60)]
+    assert infer.find_key(one_c, profile="mine").tonic_pc == 1  # C is C sharp's seventh
+    assert infer.key_scores(infer.pc_histogram(one_c), profile="mine")[0][1] == 1
+    with pytest.raises(ValueError, match="mine"):
+        infer.find_key(one_c, profile="nope")
+
+
+def test_names_that_come_from_chordsym_keep_their_arguments():
+    assert theory.chord_tone_name(iv=9, chord=(0, 3, 6, 9)) == "bb7"
+    assert set(theory.__all__) >= {"chord_tone_name", "note_over_chord", "sd_label"}

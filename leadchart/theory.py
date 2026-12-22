@@ -37,11 +37,40 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Tuple
 
-from chordsym.over_chord import (  # noqa: F401  (this module's names for them)
-    RULES_VERSION,
-    chord_tone_name,
-    note_over_chord,
-)
+from chordsym import over_chord as _over_chord
+from chordsym.over_chord import RULES_VERSION, note_over_chord
+
+__all__ = [
+    "AEOLIAN",
+    "BLUES",
+    "DORIAN",
+    "HARMONIC_MINOR",
+    "IONIAN",
+    "LOCRIAN",
+    "LYDIAN",
+    "MAJOR",
+    "MAJOR_PENTATONIC",
+    "MELODIC_MINOR",
+    "MINOR_PENTATONIC",
+    "MIXOLYDIAN",
+    "NATURAL_MINOR",
+    "PENTATONIC_UNION",
+    "PHRYGIAN",
+    "PHRYGIAN_DOMINANT",
+    "RULES_VERSION",
+    "SCALES",
+    "canonical_scale_name",
+    "chord_quality",
+    "chord_seventh",
+    "chord_tone_name",
+    "note_over_chord",
+    "numeral_root",
+    "roman_numeral",
+    "scale_name_of",
+    "scale_named",
+    "sd_label",
+    "triad_pcs",
+]
 
 MAJOR = IONIAN = (0, 2, 4, 5, 7, 9, 11)
 DORIAN = (0, 2, 3, 5, 7, 9, 10)
@@ -146,6 +175,15 @@ def sd_label(sd_semi: int, *, tonic: int = 0, reference: Sequence[int] = MAJOR) 
     if diff in (1, 2):
         return "#" * diff + str(number)
     return "b" * (12 - diff) + str(number)
+
+
+def chord_tone_name(iv: int, chord: Sequence[int]) -> str:
+    """The name of a chord's tone ``iv`` semitones above its root, in that chord.
+
+    >>> [chord_tone_name(i, (0, 4, 7, 10, 3)) for i in (0, 4, 7, 10, 3)]
+    ['R', '3', '5', 'b7', '#9']
+    """
+    return _over_chord.chord_tone_name(iv, chord)
 
 
 def chord_quality(chord: Sequence[int]) -> str:
