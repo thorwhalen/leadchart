@@ -19,8 +19,13 @@ rather than by note durations, so the grid is read here directly:
 * key and meter come from the melody's spine; section labels prefer Billboard's
   ``*>Label>Verse`` over its ``*>Letter>A``.
 
-Times are in quarter notes; bars are counted from the first barline (a pickup before
-it is bar 0). Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
+An applied numeral (``V7/V``) is read in the key of its target, which is kept as
+``Chord.applied``, also when a ``**harte`` spine gives the pitches.
+
+Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
+it is bar 0). When no barline is numbered 1 up to a bar after the first one, the whole
+bars before the first are counted too, so that a file that opens without ``=1`` starts
+with bar 1. Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
 """
 
 from __future__ import annotations
@@ -143,11 +148,23 @@ def _harte_chord(token: str):
 
 
 def _roman_chord(token: str, tonic: int):
-    """``(root_pc, pcs, None)`` from a ``**harm`` numeral (``-VII``, ``ii7``), or None."""
+    """``(root_pc, pcs, bass_pc)`` from a ``**harm`` numeral (``-VII``, ``ii7``), or None.
+
+    An applied one (``V7/V``) is read in the key of what follows the slash.
+
+    >>> _roman_chord("V7/V", 0), _roman_chord("V/x", 0)
+    ((2, (0, 4, 7, 10), 2), None)
+    """
     from chordseq.roman import parse_roman
     from chordseq.tokens import SEVENTHS, TRIADS
 
     core = re.sub(r"^[\d.%]+", "", token).replace("-", "b").rstrip(";")
+    core, _, target = core.partition("/")
+    if target:
+        applied_to = _roman_chord(target, tonic)
+        if applied_to is None:
+            return None
+        tonic = applied_to[0]
     core_letter = core[-1:] if core[-1:] in _INVERSION else ""
     core = re.sub(r"[abcd]$", "", core)  # inversion letters
     parts = parse_roman(core)
@@ -171,17 +188,31 @@ def _roman_chord(token: str, tonic: int):
 _INVERSION = {"b": 1, "c": 2, "d": 3}
 
 
+def _applied_to(numeral: str, tonic: int) -> str:
+    """The major-referenced numeral of the triad that ``numeral`` is applied to, or ``""``.
+
+    >>> _applied_to("V7/V", 0), _applied_to("V/-VI", 0), _applied_to("V/V/V", 0), _applied_to("V7", 0)
+    ('V', 'bVI', 'II', '')
+    """
+    target = _roman_chord(numeral.partition("/")[2], tonic)
+    if target is None:
+        return ""
+    root, pcs, _ = target
+    return theory.roman_numeral((root - tonic) % 12, theory.triad_pcs(pcs))
+
+
 def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
     """Major or minor at a known tonic, for ``[onset, offset)``.
 
-    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration);
+    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration; not
+    ``V7/iv``, whose root is the tonic too);
     otherwise the pitch content's fit to the major and minor key profiles.
     """
     from leadchart.infer import key_scores
 
     major_t = minor_t = 0.0
-    for o, e, root, pcs, *_ in chords:
-        if root == tonic and o < offset and e > onset:
+    for o, e, root, pcs, *_, applied in chords:
+        if root == tonic and not applied and o < offset and e > onset:
             span = float(min(e, offset) - max(o, onset))
             if 4 in pcs:
                 major_t += span
@@ -207,6 +238,31 @@ def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
     r_major, r_minor = at_tonic["ionian"], at_tonic["aeolian"]
     name = "ionian" if r_major >= r_minor else "aeolian"
     return Scale.named(name), round(min(1.0, abs(r_major - r_minor) / 0.2), 3)
+
+
+def _bar_one(barlines, meters) -> Fraction:
+    """Where bar 1 starts, from ``(onset, is numbered 1)`` barlines and ``(onset, n, d)`` meters.
+
+    >>> _bar_one([(Fraction(4), False)], []), _bar_one([(Fraction(5), False)], [])
+    (Fraction(0, 1), Fraction(1, 1))
+    >>> _bar_one([(Fraction(4), True)], []), _bar_one([(Fraction(0), False), (Fraction(1), True)], [])
+    (Fraction(4, 1), Fraction(1, 1))
+    """
+    if not barlines:
+        return Fraction(0)
+    first = barlines[0][0]
+    bars = [(o, Fraction(4 * n, d)) for o, n, d in meters if o < first] or [
+        (Fraction(0), Fraction(4 * n, d)) for _, n, d in meters[:1] or [(0, 4, 4)]
+    ]
+    bars[0] = (Fraction(0), bars[0][1])  # the first meter holds from the start
+    for t, is_one in barlines:
+        if is_one and t - first <= bars[-1][1]:
+            return t
+    for onset, length in reversed(bars):  # back over the whole bars before it
+        first = onset + (first - onset) % length
+        if first != onset:
+            break
+    return first
 
 
 def _looks_like_path(text: str) -> bool:
@@ -237,8 +293,9 @@ def read(
             note lasts until the next one but at most this many bars, with confidence
             0.8 (``meta["note_offsets"] == "next_onset"``).
 
-    Times are quarter notes from the start of the file; bar 1 starts at the first
-    barline (anything before it is a pickup, bar 0).
+    Times are quarter notes from the start of the file; bar 1 starts at its barline, or,
+    when that is not there, whole bars before the first one (anything before bar 1 is a
+    pickup, bar 0).
     """
     text = str(source)
     meta = {"source": "humdrum"}
@@ -258,13 +315,14 @@ def read(
     )
     t = Fraction(0)
     tb: Optional[Fraction] = None
-    first_bar: Optional[Fraction] = None
+    barlines: List[tuple] = []  # (onset, whether it is numbered 1)
     ends: dict = {}  # spine index -> end time of its current event
     key_tracks: dict = {}  # spine -> [(onset, tonic, scale, explicit)]
     meters, beat_times = [], []
     sections: dict = {}  # onset -> (priority, label)
     notes: List[list] = []  # [onset, offset or None, pitch, has_duration]
-    chords: List[list] = []  # [onset, offset or None, root, pcs, bass, rn, inversion]
+    # [onset, offset or None, root, pcs, bass, rn, inversion, applied]
+    chords: List[list] = []
 
     for line in text.splitlines():
         if not line or line.startswith("!"):
@@ -307,8 +365,7 @@ def read(
                         meters.append((t, num, den))
             continue
         if line.startswith("="):
-            if first_bar is None:
-                first_bar = t
+            barlines.append((t, bool(re.match(r"=+1(?!\d)", line))))
             continue
         if not spines:
             continue
@@ -365,8 +422,9 @@ def read(
             if parsed is None and rn and not _is_rest(h_tok):
                 parsed = _roman_chord(h_tok, tonic)
             if parsed is not None:
-                inv = _INVERSION.get(rn[-1:], 0) if rn else 0
-                chords.append([t, None if d is None else t + d, *parsed, rn, inv])
+                inv = _INVERSION.get(rn.partition("/")[0][-1:], 0)
+                stop = None if d is None else t + d
+                chords.append([t, stop, *parsed, rn, inv, _applied_to(rn, tonic)])
 
         s_tok = get(stamp)
         if s_tok not in (".", ""):
@@ -383,8 +441,16 @@ def read(
         # a row that starts nothing with a duration (grace notes only) takes no time
 
     end = t
-    first_bar = first_bar or Fraction(0)
-    meters = [(max(o, first_bar), n, d) for o, n, d in meters]
+    if meters and barlines and meters[0][0] > barlines[0][0]:  # bars have gone by
+        stated, n, d = meters[0]
+        at = sorted({stated, *(o for o, _ in barlines if o < stated)})
+        if any(b - a != Fraction(4 * n, d) for a, b in zip(at, at[1:])):
+            meters.insert(0, (Fraction(0), 4, 4))  # of another length than it says
+    first_bar = _bar_one(barlines, meters)
+    meters = [  # one that is stated at the first barline holds before it too
+        (max(o, first_bar) if i else first_bar, n, d)
+        for i, (o, n, d) in enumerate(meters)
+    ]
     meters = [
         m
         for i, m in enumerate(meters)
@@ -465,8 +531,9 @@ def read(
                 bass_pc=b,
                 source_rn=rn,
                 inversion=inv,
+                applied=applied,
             )
-            for o, e, r, pcs, b, rn, inv in chords
+            for o, e, r, pcs, b, rn, inv, applied in chords
             if e > o
         ),
         keys=tuple(keys_t),
