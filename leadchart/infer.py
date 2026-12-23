@@ -21,6 +21,7 @@ Harmonic reduction (``chordify`` plus automatic Roman numerals) needs music21, s
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import chordsym
@@ -107,17 +108,33 @@ def local_keys(
 
 
 def skyline(notes: Sequence[Note]) -> Tuple[Note, ...]:
-    """The top voice: at every onset keep the highest note, cut when a higher one enters."""
+    """The top voice: at every onset keep the highest note, cut when a higher one enters.
+
+    A note that enters under a higher one is not the top voice while that one sounds; if it
+    lasts longer, it is from there on.
+
+    >>> held, under, longer = Note(0, 2, 72), Note(0.5, 1, 60), Note(1, 3, 64)
+    >>> [(n.onset, n.offset, n.pitch) for n in skyline([held, under, longer])]
+    [(0, 2, 72), (2, 3, 64)]
+    """
     by_onset: Dict[float, Note] = {}
     for n in notes:
         if n.onset not in by_onset or n.pitch > by_onset[n.onset].pitch:
             by_onset[n.onset] = n
-    tops = [by_onset[t] for t in sorted(by_onset)]
-    out = []
-    for i, n in enumerate(tops):
-        nxt = tops[i + 1].onset if i + 1 < len(tops) else n.offset
-        out.append(Note(n.onset, min(n.offset, nxt), n.pitch, confidence=0.6))
-    return tuple(o for o in out if o.offset > o.onset)
+    top: List[Note] = []  # one after the other
+    for t in sorted(by_onset):
+        new, start = by_onset[t], t
+        while top and top[-1].offset > t:
+            last = top.pop()
+            if last.pitch > new.pitch:
+                top.append(last)
+                start = last.offset
+                break
+            if t > last.onset:  # else it was still to be heard
+                top.append(replace(last, offset=t))
+        if new.offset > start:
+            top.append(Note(start, new.offset, new.pitch, confidence=0.6))
+    return tuple(top)
 
 
 _MELODY_NAMES = ("melody", "vocal", "voice", "lead", "vox", "sing", "soprano")

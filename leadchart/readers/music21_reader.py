@@ -12,16 +12,23 @@ Needs the ``music21`` extra (``pip install leadchart[music21]``).
 * **Key**: the score's key signature or key, else Krumhansl-Schmuckler on the melody
   and chords (:func:`leadchart.infer.find_key`).
 
-Times are music21 offsets (quarter notes).
+Everything is read at sounding pitch: a part for a transposing instrument, its chord
+symbols and its key are those that are heard. A "no chord" mark ends the chord before it.
+
+Times are music21 offsets (quarter notes). A first measure that is shorter than its
+meter is a pickup, bar 0.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Dict, List, Union
 
 from leadchart import infer
 from leadchart.model import Chord, KeyRegion, LeadSheet, MeterRegion, Note, Scale
+from leadchart.readers._meter import pulse_in_quarters
 
 KIND = "music21_score"
 
@@ -43,8 +50,9 @@ def parse(source: Union[str, Path], **kwargs):
 
 def _notes(part) -> List[Note]:
     out = []
-    for n in part.flatten().notes:
-        start = float(n.getOffsetInHierarchy(part))
+    flat = part.flatten()
+    for n in flat.notes:
+        start = float(flat.elementOffset(n))
         end = start + float(n.quarterLength)
         pitches = [n.pitch] if hasattr(n, "pitch") else list(n.pitches)
         if end > start and pitches:
@@ -123,18 +131,31 @@ def _chord(c, start, end, *, confidence, symbol="", source_rn="") -> Chord:
 
 
 def _with_ends(starts_and_chords, end):
-    items = sorted(starts_and_chords, key=lambda x: x[0])
+    """The chords, each until the next item. An item is ``(start, make)``, and ``make`` is
+    None where there is no chord (a chord at the same time goes before it)."""
+    items = sorted(starts_and_chords, key=lambda x: (x[0], x[1] is not None))
     out = []
     for i, (start, make) in enumerate(items):
         stop = items[i + 1][0] if i + 1 < len(items) else end
-        if stop > start:
+        if stop > start and make is not None:
             out.append(make(start, stop))
     return out
+
+
+def _bar_one(part, meters) -> float:
+    """Where bar 1 starts: after a first measure that is shorter than its meter, else at 0."""
+    measures = list(part.getElementsByClass(_m21().stream.Measure))[:2]
+    if len(measures) < 2 or not meters:
+        return 0.0
+    start, stop = (float(part.elementOffset(m)) for m in measures)
+    is_pickup = meters[0].onset <= start < stop < start + meters[0].beats_per_bar
+    return stop if is_pickup else 0.0
 
 
 def from_score(score, *, meta: dict = None) -> LeadSheet:
     """A lead sheet from a music21 Score (or Stream)."""
     m21 = _m21()
+    score = score.toSoundingPitch()  # a copy
     flat = score.flatten()
     end = float(score.highestTime)
 
@@ -145,11 +166,12 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
         chords = _with_ends(
             [
                 (
-                    float(s.getOffsetInHierarchy(score)),
-                    lambda a, b, s=s: _chord(s, a, b, confidence=1.0, symbol=s.figure),
+                    float(flat.elementOffset(s)),
+                    partial(_chord, s, confidence=1.0, symbol=s.figure)
+                    if s.pitches
+                    else None,
                 )
                 for s in symbols
-                if s.pitches
             ],
             end,
         )
@@ -157,7 +179,7 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
         chords = _with_ends(
             [
                 (
-                    float(r.getOffsetInHierarchy(score)),
+                    float(flat.elementOffset(r)),
                     lambda a, b, r=r: _chord(
                         r, a, b, confidence=1.0, source_rn=r.figure
                     ),
@@ -202,7 +224,7 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
         mode = "aeolian" if k.mode == "minor" else "ionian"
         keys.append(
             KeyRegion(
-                float(k.getOffsetInHierarchy(score)),
+                float(flat.elementOffset(k)),
                 k.tonic.pitchClass,
                 Scale.named(mode),
             )
@@ -223,12 +245,18 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
             if found is not None:
                 keys.append(found)
 
-    meters = tuple(
+    meters = [
         MeterRegion(
-            float(ts.getOffsetInHierarchy(score)), float(ts.barDuration.quarterLength)
+            float(flat.elementOffset(ts)),
+            float(ts.barDuration.quarterLength),
+            pulse=pulse_in_quarters(ts.numerator, ts.denominator),
         )
         for ts in flat.getElementsByClass(m21.meter.TimeSignature)
-    ) or (MeterRegion(0.0, 4, 4),)
+    ]
+    bar_one = _bar_one(parts[0], meters)
+    meters = tuple(replace(m, onset=max(m.onset, bar_one)) for m in meters) or (
+        MeterRegion(0.0, 4, 4),
+    )
     return LeadSheet(
         notes=notes,
         chords=tuple(chords),
