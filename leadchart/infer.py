@@ -123,17 +123,15 @@ def skyline(notes: Sequence[Note]) -> Tuple[Note, ...]:
             by_onset[n.onset] = n
     top: List[Note] = []  # one after the other
     for t in sorted(by_onset):
-        new, start = by_onset[t], t
-        while top and top[-1].offset > t:
-            last = top.pop()
-            if last.pitch > new.pitch:
-                top.append(last)
-                start = last.offset
-                break
-            if t > last.onset:  # else it was still to be heard
-                top.append(replace(last, offset=t))
-        if new.offset > start:
-            top.append(Note(start, new.offset, new.pitch, confidence=0.6))
+        new = by_onset[t]
+        n = len(top)
+        while n and top[n - 1].offset > t and top[n - 1].pitch <= new.pitch:
+            n -= 1
+        start = max(t, top[n - 1].offset) if n else t
+        if new.offset <= start:
+            continue  # never heard, so it cuts nothing
+        cut = [replace(o, offset=t) for o in top[n:] if o.onset < t]
+        top[n:] = [*cut, Note(start, new.offset, new.pitch, confidence=0.6)]
     return tuple(top)
 
 

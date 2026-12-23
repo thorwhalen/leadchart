@@ -184,3 +184,27 @@ def test_a_lower_note_that_lasts_longer_is_heard_when_the_higher_one_ends():
 
 def test_a_note_struck_again_while_it_sounds_is_two_notes():
     assert _top((0, 2, 72), (1, 2, 72)) == [(0, 1, 72), (1, 2, 72)]
+
+
+def test_a_note_that_is_never_heard_cuts_nothing():
+    assert _top((0, 4, 72), (1, 6, 60), (2, 3, 62)) == [(0, 4, 72), (4, 6, 60)]
+
+
+def _measures(*lengths, name="C5"):
+    part = m21.stream.Part()
+    for i, length in enumerate(lengths):
+        notes = [m21.note.Note(name, quarterLength=length)] if length else []
+        part.append(m21.stream.Measure(notes, number=i))
+    part.getElementsByClass(m21.stream.Measure)[0].insert(0, m21.meter.TimeSignature("4/4"))
+    return part
+
+
+def test_an_empty_measure_before_a_pickup_is_passed_over():
+    sheet = from_score(m21.stream.Score([_measures(0, 1, 4, 4)]))
+    assert [sheet.bar_beat(n.onset)[0] for n in sheet.notes] == [0, 1, 2]
+
+
+def test_a_first_measure_that_is_full_in_another_part_is_no_pickup():
+    parts = [_measures(3, 4), _measures(4, 4, name="C3")]
+    sheet = from_score(m21.stream.Score(parts))
+    assert sheet.meters[0].onset == 0

@@ -142,14 +142,17 @@ def _with_ends(starts_and_chords, end):
     return out
 
 
-def _bar_one(part, meters) -> float:
-    """Where bar 1 starts: after a first measure that is shorter than its meter, else at 0."""
-    measures = list(part.getElementsByClass(_m21().stream.Measure))[:2]
-    if len(measures) < 2 or not meters:
+def _bar_one(parts, meters) -> float:
+    """Where bar 1 starts: after a first measure that is shorter than its meter in every
+    part, else at 0. (A first bar that is written as two measures passes for a pickup.)"""
+    ends = [
+        next((float(p.elementOffset(m)) for m in measures if p.elementOffset(m)), None)
+        for p in parts
+        if (measures := p.getElementsByClass(_m21().stream.Measure))
+    ]
+    if not ends or None in ends or not meters or meters[0].onset > 0:
         return 0.0
-    start, stop = (float(part.elementOffset(m)) for m in measures)
-    is_pickup = meters[0].onset <= start < stop < start + meters[0].beats_per_bar
-    return stop if is_pickup else 0.0
+    return max(ends) if max(ends) < meters[0].beats_per_bar else 0.0
 
 
 def from_score(score, *, meta: dict = None) -> LeadSheet:
@@ -253,7 +256,7 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
         )
         for ts in flat.getElementsByClass(m21.meter.TimeSignature)
     ]
-    bar_one = _bar_one(parts[0], meters)
+    bar_one = _bar_one(parts, meters)
     meters = tuple(replace(m, onset=max(m.onset, bar_one)) for m in meters) or (
         MeterRegion(0.0, 4, 4),
     )
