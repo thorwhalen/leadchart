@@ -208,3 +208,11 @@ def test_a_first_measure_that_is_full_in_another_part_is_no_pickup():
     parts = [_measures(3, 4), _measures(4, 4, name="C3")]
     sheet = from_score(m21.stream.Score(parts))
     assert sheet.meters[0].onset == 0
+
+
+def test_a_part_that_says_nothing_in_a_pickup_does_not_cancel_it():
+    melody, bass = _measures(1, 4, 4), _measures(0, 4, 4, name="C3")
+    for m, at in zip(bass.getElementsByClass(m21.stream.Measure), (0, 4, 8)):
+        bass.setElementOffset(m, at)  # as when the first one is padded to a whole bar
+    sheet = from_score(m21.stream.Score([melody, bass]))
+    assert sheet.meters[0].onset == 1
