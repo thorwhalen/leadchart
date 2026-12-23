@@ -44,6 +44,7 @@ from leadchart.model import (
     Section,
     pitch_class,
 )
+from leadchart.readers._meter import pulse_in_quarters
 
 KIND = "humdrum"
 #: A **recip duration, after any tie/slur/phrase/beam openers: ``8``, ``4.``, ``3%2``.
@@ -396,9 +397,7 @@ def read(
             if Fraction(4 * n, d).denominator != 1
             else int(Fraction(4 * n, d)),
             4,
-            pulse=3 * 4 / d
-            if (n in (6, 9, 12) and d in (4, 8, 16)) or (n, d) == (3, 8)
-            else 1.0,
+            pulse=pulse_in_quarters(n, d),
         )
         for o, n, d in meters
     ) or (MeterRegion(float(first_bar), 4, 4),)
