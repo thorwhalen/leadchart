@@ -233,12 +233,18 @@ def test_an_accompanied_part_goes_before_the_piano():
     assert _melody(("Flute", "P2", flute), *piano) == flute
     assert _melody(*piano, ("Tenor", "P2", [60, 62, 60, 59])) == [60, 62, 60, 59]
     assert _melody(("Bass", "P2", [36, 43, 36, 43]), *piano) == right
-    assert _melody(("Flute", "P2", flute), *piano, ("Vocal", "P3", [60, 60, 60, 60])) == [60] * 4
+    assert (
+        _melody(("Flute", "P2", flute), *piano, ("Vocal", "P3", [60, 60, 60, 60]))
+        == [60] * 4
+    )
 
 
 @pytest.mark.parametrize("name", ["Voice", "Violin"])
 def test_the_first_of_two_equal_parts_is_the_melody(name):
-    upper, lower = [77, 77, 77, 77], [57, 57, 57, 57]  # equally far from the vocal range
+    upper, lower = (
+        [77, 77, 77, 77],
+        [57, 57, 57, 57],
+    )  # equally far from the vocal range
     assert _melody((name, "P1", upper), (name, "P2", lower)) == upper
 
 
@@ -246,7 +252,9 @@ def test_a_stream_without_parts_is_read():
     m21 = pytest.importorskip("music21")
     from leadchart.readers.music21_reader import from_score
 
-    stream = m21.stream.Stream([m21.note.Note(p, quarterLength=1) for p in (60, 62, 64)])
+    stream = m21.stream.Stream(
+        [m21.note.Note(p, quarterLength=1) for p in (60, 62, 64)]
+    )
     assert [n.pitch for n in from_score(stream).notes] == [60, 62, 64]
 
 
