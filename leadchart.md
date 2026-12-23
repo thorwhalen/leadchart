@@ -1,4 +1,4 @@
-> built 2026-12-23 18:47 UTC from 33a0774 (main) · leadchart 0.0.4. Details: build_info.json
+> built 2026-12-23 18:50 UTC from 16ecca2 (main) · leadchart 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -1241,8 +1241,13 @@ rather than by note durations, so the grid is read here directly:
 * key and meter come from the melody’s spine; section labels prefer Billboard’s
   `*>Label>Verse` over its `*>Letter>A`.
 
-Times are in quarter notes; bars are counted from the first barline (a pickup before
-it is bar 0). Spine splits (`*^`/`*v`) are not supported (CoCoPops has none).
+An applied numeral (`V7/V`) is read in the key of its target, which is kept as
+`Chord.applied`, also when a `**harte` spine gives the pitches.
+
+Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
+it is bar 0). When no barline is numbered 1 up to a bar after the first one, the whole
+bars before the first are counted too, so that a file that opens without `=1` starts
+with bar 1. Spine splits (`*^`/`*v`) are not supported (CoCoPops has none).
 
 ### Functions
 
@@ -1284,8 +1289,9 @@ A lead sheet from a Humdrum file (path) or its text.
 * **Return type:**
   [`LeadSheet`](_autosummary/leadchart.model.html.md#leadchart.model.LeadSheet)
 
-Times are quarter notes from the start of the file; bar 1 starts at the first
-barline (anything before it is a pickup, bar 0).
+Times are quarter notes from the start of the file; bar 1 starts at its barline, or,
+when that is not there, whole bars before the first one (anything before bar 1 is a
+pickup, bar 0).
 
 ### leadchart.readers.humdrum.recip_duration(token)
 
@@ -1394,7 +1400,7 @@ The lead sheet as Standard MIDI File bytes (track 1 melody, track 2 chords).
 
 # About this build
 
-This documentation was built on **2026-12-23 18:47 UTC** from commit 33a0774 on branch main, for **leadchart 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-23 18:50 UTC** from commit 16ecca2 on branch main, for **leadchart 0.0.5** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1403,7 +1409,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 33a077406777e0e13f3ab9c046345ad7f3f12526 |
+| Commit              | 16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1414,9 +1420,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/leadchart                                                          |
-| Run          | 51410576068                                                                   |
+| Run          | 51411060145                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 33a077406777e0e13f3ab9c046345ad7f3f12526 (in the history of the built commit) |
+| Event commit | 16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f (in the history of the built commit) |
 
 ## Tools
 
@@ -1441,13 +1447,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.4, the same as the documented version.
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout 33a077406777e0e13f3ab9c046345ad7f3f12526
+git checkout 16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

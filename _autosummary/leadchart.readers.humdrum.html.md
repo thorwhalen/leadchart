@@ -21,8 +21,13 @@ rather than by note durations, so the grid is read here directly:
 * key and meter come from the melody’s spine; section labels prefer Billboard’s
   `*>Label>Verse` over its `*>Letter>A`.
 
-Times are in quarter notes; bars are counted from the first barline (a pickup before
-it is bar 0). Spine splits (`*^`/`*v`) are not supported (CoCoPops has none).
+An applied numeral (`V7/V`) is read in the key of its target, which is kept as
+`Chord.applied`, also when a `**harte` spine gives the pitches.
+
+Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
+it is bar 0). When no barline is numbered 1 up to a bar after the first one, the whole
+bars before the first are counted too, so that a file that opens without `=1` starts
+with bar 1. Spine splits (`*^`/`*v`) are not supported (CoCoPops has none).
 
 ### Functions
 
@@ -64,8 +69,9 @@ A lead sheet from a Humdrum file (path) or its text.
 * **Return type:**
   [`LeadSheet`](leadchart.model.html.md#leadchart.model.LeadSheet)
 
-Times are quarter notes from the start of the file; bar 1 starts at the first
-barline (anything before it is a pickup, bar 0).
+Times are quarter notes from the start of the file; bar 1 starts at its barline, or,
+when that is not there, whole bars before the first one (anything before bar 1 is a
+pickup, bar 0).
 
 ### leadchart.readers.humdrum.recip_duration(token)
 

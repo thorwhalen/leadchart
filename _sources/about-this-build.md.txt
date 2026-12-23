@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 18:47 UTC** from commit <a href="https://github.com/thorwhalen/leadchart/commit/33a077406777e0e13f3ab9c046345ad7f3f12526"><code>33a0774</code></a> on branch <code>main</code>, for **leadchart 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 18:50 UTC** from commit <a href="https://github.com/thorwhalen/leadchart/commit/16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f"><code>16ecca2</code></a> on branch <code>main</code>, for **leadchart 0.0.5** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/leadchart/commit/33a077406777e0e13f3ab9c046345ad7f3f12526"><code>33a077406777e0e13f3ab9c046345ad7f3f12526</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/leadchart/commit/16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f"><code>16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/leadchart</code> |
-| Run | <a href="https://github.com/thorwhalen/leadchart/actions/runs/51410576068">51410576068</a> |
+| Run | <a href="https://github.com/thorwhalen/leadchart/actions/runs/51411060145">51411060145</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>33a077406777e0e13f3ab9c046345ad7f3f12526</code> (in the history of the built commit) |
+| Event commit | <code>16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/leadchart/0.0.4/">0.0.4</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/leadchart/0.0.5/">0.0.5</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout 33a077406777e0e13f3ab9c046345ad7f3f12526
+git checkout 16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

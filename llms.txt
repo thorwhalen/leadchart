@@ -17,7 +17,7 @@
 - [leadchart.readers.music21_reader](_autosummary/leadchart.readers.music21_reader.html.md): Read any score music21 reads (MusicXML/MXL, ABC, MIDI, RomanText, kern) into a lead sheet.
 - [leadchart.writers](_autosummary/leadchart.writers.html.md): Writers from a LeadSheet to other formats.
 - [leadchart.writers.midi](_autosummary/leadchart.writers.midi.html.md): Write a lead sheet as a two-track MIDI file (melody, chords), with mido.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 18:47 UTC from commit 33a0774 on branch main, for leadcha...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 18:50 UTC from commit 16ecca2 on branch main, for leadcha...
 
 ## Optional
 

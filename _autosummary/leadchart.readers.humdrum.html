@@ -283,8 +283,12 @@ chosen <code class="docutils literal notranslate"><span class="pre">**harm</span
 <li><p>key and meter come from the melody’s spine; section labels prefer Billboard’s
 <code class="docutils literal notranslate"><span class="pre">*&gt;Label&gt;Verse</span></code> over its <code class="docutils literal notranslate"><span class="pre">*&gt;Letter&gt;A</span></code>.</p></li>
 </ul>
-<p>Times are in quarter notes; bars are counted from the first barline (a pickup before
-it is bar 0). Spine splits (<code class="docutils literal notranslate"><span class="pre">*^</span></code>/<code class="docutils literal notranslate"><span class="pre">*v</span></code>) are not supported (CoCoPops has none).</p>
+<p>An applied numeral (<code class="docutils literal notranslate"><span class="pre">V7/V</span></code>) is read in the key of its target, which is kept as
+<code class="docutils literal notranslate"><span class="pre">Chord.applied</span></code>, also when a <code class="docutils literal notranslate"><span class="pre">**harte</span></code> spine gives the pitches.</p>
+<p>Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
+it is bar 0). When no barline is numbered 1 up to a bar after the first one, the whole
+bars before the first are counted too, so that a file that opens without <code class="docutils literal notranslate"><span class="pre">=1</span></code> starts
+with bar 1. Spine splits (<code class="docutils literal notranslate"><span class="pre">*^</span></code>/<code class="docutils literal notranslate"><span class="pre">*v</span></code>) are not supported (CoCoPops has none).</p>
 <p class="rubric">Functions</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
@@ -342,8 +346,9 @@ note lasts until the next one but at most this many bars, with confidence
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="leadchart.model.html#leadchart.model.LeadSheet" title="leadchart.model.LeadSheet"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadSheet</span></code></a></span></p>
 </dd>
 </dl>
-<p>Times are quarter notes from the start of the file; bar 1 starts at the first
-barline (anything before it is a pickup, bar 0).</p>
+<p>Times are quarter notes from the start of the file; bar 1 starts at its barline, or,
+when that is not there, whole bars before the first one (anything before bar 1 is a
+pickup, bar 0).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -433,7 +438,7 @@ barline (anything before it is a pickup, bar 0).</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=94eb6667"></script>
+</div><script src="../_static/documentation_options.js?v=3dab1201"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

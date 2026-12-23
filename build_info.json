@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T18:47:48Z",
+  "built_at": "2026-12-23T18:50:24Z",
   "package": {
     "name": "leadchart",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "display_name": "leadchart",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "33a077406777e0e13f3ab9c046345ad7f3f12526",
-    "short_commit": "33a0774",
+    "commit": "16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f",
+    "short_commit": "16ecca2",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/leadchart",
-    "commit_url": "https://github.com/thorwhalen/leadchart/commit/33a077406777e0e13f3ab9c046345ad7f3f12526",
+    "commit_url": "https://github.com/thorwhalen/leadchart/commit/16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/leadchart",
-    "sha": "33a077406777e0e13f3ab9c046345ad7f3f12526",
+    "sha": "16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51410576068",
-    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/51410576068",
+    "run_id": "51411060145",
+    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/51411060145",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.4",
+    "latest": "0.0.5",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout 33a077406777e0e13f3ab9c046345ad7f3f12526\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout 16ecca241d15c1ff4642bb2c2683bfa6a6a3d09f\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
