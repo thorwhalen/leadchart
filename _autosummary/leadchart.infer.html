@@ -414,6 +414,13 @@ Of tracks with equal scores the first wins.</p>
 <dt class="sig sig-object py" id="leadchart.infer.skyline">
 <span class="sig-prename descclassname"><span class="pre">leadchart.infer.</span></span><span class="sig-name descname"><span class="pre">skyline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/infer.html#skyline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.infer.skyline" title="Link to this definition">¶</a></dt>
 <dd><p>The top voice: at every onset keep the highest note, cut when a higher one enters.</p>
+<p>A note that enters under a higher one is not the top voice while that one sounds; if it
+lasts longer, it is from there on.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">held</span><span class="p">,</span> <span class="n">under</span><span class="p">,</span> <span class="n">longer</span> <span class="o">=</span> <span class="n">Note</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">72</span><span class="p">),</span> <span class="n">Note</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">Note</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">n</span><span class="o">.</span><span class="n">onset</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">skyline</span><span class="p">([</span><span class="n">held</span><span class="p">,</span> <span class="n">under</span><span class="p">,</span> <span class="n">longer</span><span class="p">])]</span>
+<span class="go">[(0, 2, 72), (2, 3, 64)]</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference internal" href="leadchart.model.html#leadchart.model.Note" title="leadchart.model.Note"><code class="xref py py-class docutils literal notranslate"><span class="pre">Note</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
@@ -494,7 +501,7 @@ Of tracks with equal scores the first wins.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=7cc827d7"></script>
+</div><script src="../_static/documentation_options.js?v=94eb6667"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

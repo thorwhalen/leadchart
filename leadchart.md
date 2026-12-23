@@ -1,4 +1,4 @@
-> built 2026-12-23 13:11 UTC from 2bc6a87 (main) · leadchart 0.0.3. Details: build_info.json
+> built 2026-12-23 18:47 UTC from 33a0774 (main) · leadchart 0.0.4. Details: build_info.json
 
 # index.html.md
 
@@ -426,8 +426,8 @@ labels (Hooktheory’s: `#7` is the leading tone in Aeolian).
 **A note over a chord** (`note_over_chord`, from chordsym, rules version `RULES_VERSION`):
 a chord tone is `R 3 5 7` (or `b3`, `b5`, `#5`, `6` for the chord’s own
 tones); otherwise the note is named as an upper structure (`b9 9 #9 11 #11 b13 13`)
-and classed by the chord-scale rule: a tone a \*\*half step above a chord tone is an
-avoid note\*\*, one a whole step above is an available **tension**, altered tensions
+and classed by the chord-scale rule: a tone a **half step above a chord tone is an
+avoid note**, one a whole step above is an available **tension**, altered tensions
 (`b9 #9 #11 b13`) are available on dominant sevenths only; an unstated seventh is a
 tension. Every rule is in `chordsym.over_chord`.
 
@@ -715,6 +715,15 @@ Duration-weighted pitch-class histogram.
 ### leadchart.infer.skyline(notes)
 
 The top voice: at every onset keep the highest note, cut when a higher one enters.
+
+A note that enters under a higher one is not the top voice while that one sounds; if it
+lasts longer, it is from there on.
+
+```pycon
+>>> held, under, longer = Note(0, 2, 72), Note(0.5, 1, 60), Note(1, 3, 64)
+>>> [(n.onset, n.offset, n.pitch) for n in skyline([held, under, longer])]
+[(0, 2, 72), (2, 3, 64)]
+```
 
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`Note`](_autosummary/leadchart.model.html.md#leadchart.model.Note), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
@@ -1314,7 +1323,11 @@ Needs the `music21` extra (`pip install leadchart[music21]`).
 * **Key**: the score’s key signature or key, else Krumhansl-Schmuckler on the melody
   and chords ([`leadchart.infer.find_key()`](_autosummary/leadchart.infer.html.md#leadchart.infer.find_key)).
 
-Times are music21 offsets (quarter notes).
+Everything is read at sounding pitch: a part for a transposing instrument, its chord
+symbols and its key are those that are heard. A “no chord” mark ends the chord before it.
+
+Times are music21 offsets (quarter notes). A first measure that is shorter than its
+meter is a pickup, bar 0.
 
 ### Functions
 
@@ -1381,7 +1394,7 @@ The lead sheet as Standard MIDI File bytes (track 1 melody, track 2 chords).
 
 # About this build
 
-This documentation was built on **2026-12-23 13:11 UTC** from commit 2bc6a87 on branch main, for **leadchart 0.0.3** (from pyproject.toml).
+This documentation was built on **2026-12-23 18:47 UTC** from commit 33a0774 on branch main, for **leadchart 0.0.4** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1390,7 +1403,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 |
+| Commit              | 33a077406777e0e13f3ab9c046345ad7f3f12526 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1401,15 +1414,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/leadchart                                                          |
-| Run          | 51340354830                                                                   |
+| Run          | 51410576068                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 (in the history of the built commit) |
+| Event commit | 33a077406777e0e13f3ab9c046345ad7f3f12526 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1428,14 +1441,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.3, the same as the documented version.
+Latest release: 0.0.4, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout 2bc6a877d29fa81781d46c4428a2647e9c9347e4
-pip install "epythet==0.2.26"
+git checkout 33a077406777e0e13f3ab9c046345ad7f3f12526
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

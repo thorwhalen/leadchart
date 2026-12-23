@@ -16,8 +16,8 @@ labels (Hooktheory’s: `#7` is the leading tone in Aeolian).
 **A note over a chord** (`note_over_chord`, from chordsym, rules version `RULES_VERSION`):
 a chord tone is `R 3 5 7` (or `b3`, `b5`, `#5`, `6` for the chord’s own
 tones); otherwise the note is named as an upper structure (`b9 9 #9 11 #11 b13 13`)
-and classed by the chord-scale rule: a tone a \*\*half step above a chord tone is an
-avoid note\*\*, one a whole step above is an available **tension**, altered tensions
+and classed by the chord-scale rule: a tone a **half step above a chord tone is an
+avoid note**, one a whole step above is an available **tension**, altered tensions
 (`b9 #9 #11 b13`) are available on dominant sevenths only; an unstated seventh is a
 tension. Every rule is in `chordsym.over_chord`.
 

@@ -14,7 +14,11 @@ Needs the `music21` extra (`pip install leadchart[music21]`).
 * **Key**: the score’s key signature or key, else Krumhansl-Schmuckler on the melody
   and chords ([`leadchart.infer.find_key()`](leadchart.infer.html.md#leadchart.infer.find_key)).
 
-Times are music21 offsets (quarter notes).
+Everything is read at sounding pitch: a part for a transposing instrument, its chord
+symbols and its key are those that are heard. A “no chord” mark ends the chord before it.
+
+Times are music21 offsets (quarter notes). A first measure that is shorter than its
+meter is a pickup, bar 0.
 
 ### Functions
 

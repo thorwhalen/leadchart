@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T13:11:59Z",
+  "built_at": "2026-12-23T18:47:48Z",
   "package": {
     "name": "leadchart",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "display_name": "leadchart",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "2bc6a877d29fa81781d46c4428a2647e9c9347e4",
-    "short_commit": "2bc6a87",
+    "commit": "33a077406777e0e13f3ab9c046345ad7f3f12526",
+    "short_commit": "33a0774",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/leadchart",
-    "commit_url": "https://github.com/thorwhalen/leadchart/commit/2bc6a877d29fa81781d46c4428a2647e9c9347e4",
+    "commit_url": "https://github.com/thorwhalen/leadchart/commit/33a077406777e0e13f3ab9c046345ad7f3f12526",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/leadchart",
-    "sha": "2bc6a877d29fa81781d46c4428a2647e9c9347e4",
+    "sha": "33a077406777e0e13f3ab9c046345ad7f3f12526",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51340354830",
-    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/51340354830",
+    "run_id": "51410576068",
+    "run_url": "https://github.com/thorwhalen/leadchart/actions/runs/51410576068",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.3",
+    "latest": "0.0.4",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout 2bc6a877d29fa81781d46c4428a2647e9c9347e4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/leadchart && cd leadchart\ngit checkout 33a077406777e0e13f3ab9c046345ad7f3f12526\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

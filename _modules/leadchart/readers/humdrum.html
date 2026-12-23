@@ -299,6 +299,7 @@
     <span class="n">Section</span><span class="p">,</span>
     <span class="n">pitch_class</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">leadchart.readers._meter</span><span class="w"> </span><span class="kn">import</span> <span class="n">pulse_in_quarters</span>
 
 <span class="n">KIND</span> <span class="o">=</span> <span class="s2">"humdrum"</span>
 <span class="c1">#: A **recip duration, after any tie/slur/phrase/beam openers: ``8``, ``4.``, ``3%2``.</span>
@@ -659,9 +660,7 @@
             <span class="k">if</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">denominator</span> <span class="o">!=</span> <span class="mi">1</span>
             <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">)),</span>
             <span class="mi">4</span><span class="p">,</span>
-            <span class="n">pulse</span><span class="o">=</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">/</span> <span class="n">d</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span> <span class="ow">and</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span> <span class="ow">or</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
-            <span class="k">else</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="n">pulse</span><span class="o">=</span><span class="n">pulse_in_quarters</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">o</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">meters</span>
     <span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">MeterRegion</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">first_bar</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),)</span>
@@ -771,7 +770,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=7cc827d7"></script>
+</div><script src="../../../_static/documentation_options.js?v=94eb6667"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

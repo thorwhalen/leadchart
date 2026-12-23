@@ -106,5 +106,14 @@ Duration-weighted pitch-class histogram.
 
 The top voice: at every onset keep the highest note, cut when a higher one enters.
 
+A note that enters under a higher one is not the top voice while that one sounds; if it
+lasts longer, it is from there on.
+
+```pycon
+>>> held, under, longer = Note(0, 2, 72), Note(0.5, 1, 60), Note(1, 3, 64)
+>>> [(n.onset, n.offset, n.pitch) for n in skyline([held, under, longer])]
+[(0, 2, 72), (2, 3, 64)]
+```
+
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`Note`](leadchart.model.html.md#leadchart.model.Note), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]

@@ -276,7 +276,10 @@ piano accompanies goes before the piano, and an upper staff before the lower one
 <li><p><strong>Key</strong>: the score’s key signature or key, else Krumhansl-Schmuckler on the melody
 and chords (<a class="reference internal" href="leadchart.infer.html#leadchart.infer.find_key" title="leadchart.infer.find_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">leadchart.infer.find_key()</span></code></a>).</p></li>
 </ul>
-<p>Times are music21 offsets (quarter notes).</p>
+<p>Everything is read at sounding pitch: a part for a transposing instrument, its chord
+symbols and its key are those that are heard. A “no chord” mark ends the chord before it.</p>
+<p>Times are music21 offsets (quarter notes). A first measure that is shorter than its
+meter is a pickup, bar 0.</p>
 <p class="rubric">Functions</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
@@ -391,7 +394,7 @@ and chords (<a class="reference internal" href="leadchart.infer.html#leadchart.i
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=7cc827d7"></script>
+</div><script src="../_static/documentation_options.js?v=94eb6667"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
