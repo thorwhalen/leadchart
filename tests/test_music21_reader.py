@@ -216,3 +216,8 @@ def test_a_part_that_says_nothing_in_a_pickup_does_not_cancel_it():
         bass.setElementOffset(m, at)  # as when the first one is padded to a whole bar
     sheet = from_score(m21.stream.Score([melody, bass]))
     assert sheet.meters[0].onset == 1
+
+
+def test_a_part_of_a_single_full_measure_shows_that_the_first_one_is_no_pickup():
+    sheet = from_score(m21.stream.Score([_measures(3, 4), _measures(4, name="C3")]))
+    assert sheet.meters[0].onset == 0

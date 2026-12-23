@@ -154,8 +154,8 @@ def _bar_one(parts, meters) -> float:
         says = any(
             m.recurse().notesAndRests for m, at in zip(measures, starts) if at == 0
         )
-        if after and says:
-            ends.append(after[0])
+        if says:
+            ends.append(after[0] if after else float(part.highestTime))
     if not ends or not meters or meters[0].onset > 0:
         return 0.0
     return max(ends) if max(ends) < meters[0].beats_per_bar else 0.0
