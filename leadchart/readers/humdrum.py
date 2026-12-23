@@ -440,8 +440,11 @@ def read(
         # a row that starts nothing with a duration (grace notes only) takes no time
 
     end = t
-    if meters and barlines and meters[0][0] > barlines[0][0]:
-        meters.insert(0, (Fraction(0), 4, 4))  # bars have gone by, and none is stated
+    if meters and barlines and meters[0][0] > barlines[0][0]:  # bars have gone by
+        stated, n, d = meters[0]
+        at = sorted({stated, *(o for o, _ in barlines if o < stated)})
+        if any(b - a != Fraction(4 * n, d) for a, b in zip(at, at[1:])):
+            meters.insert(0, (Fraction(0), 4, 4))  # of another length than it says
     first_bar = _bar_one(barlines, meters)
     meters = [  # one that is stated at the first barline holds before it too
         (max(o, first_bar) if i else first_bar, n, d)

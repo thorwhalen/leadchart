@@ -139,3 +139,10 @@ def test_a_meter_that_is_first_stated_after_some_bars_starts_where_it_is():
     assert _bars("1c", "=2", "1d", "=3", "1e", "=4", *after, meter="*") == [
         (n, 1) for n in (1, 2, 3, 4, 5)
     ]
+
+
+@pytest.mark.parametrize("meter, bar", [("*M3/4", "2."), ("*M2/4", "2"), ("*M6/8", "2.")])
+def test_a_meter_that_the_bars_before_it_show_holds_for_them_too(meter, bar):
+    rows = ["=2", f"{bar}d", "=3", meter, f"{bar}e", "=4", f"{bar}f"]
+    for opening in (["=1"], []):
+        assert _bars(*opening, f"{bar}c", *rows, meter="*") == [(n, 1) for n in (1, 2, 3, 4)]
