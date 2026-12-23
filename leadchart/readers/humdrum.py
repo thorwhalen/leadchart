@@ -23,8 +23,9 @@ An applied numeral (``V7/V``) is read in the key of its target, which is kept as
 ``Chord.applied``, also when a ``**harte`` spine gives the pitches.
 
 Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
-it is bar 0). When the first barline is not numbered 1, the whole bars before it are
-counted too, so that a file that opens without ``=1`` starts with bar 1. Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
+it is bar 0). When no barline is numbered 1 up to a bar after the first one, the whole
+bars before the first are counted too, so that a file that opens without ``=1`` starts
+with bar 1. Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
 """
 
 from __future__ import annotations
@@ -202,14 +203,15 @@ def _applied_to(numeral: str, tonic: int) -> str:
 def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
     """Major or minor at a known tonic, for ``[onset, offset)``.
 
-    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration);
+    The tonic chord decides when there is one (``I`` or ``i``, weighted by duration; not
+    ``V7/iv``, whose root is the tonic too);
     otherwise the pitch content's fit to the major and minor key profiles.
     """
     from leadchart.infer import key_scores
 
     major_t = minor_t = 0.0
-    for o, e, root, pcs, *_ in chords:
-        if root == tonic and o < offset and e > onset:
+    for o, e, root, pcs, *_, applied in chords:
+        if root == tonic and not applied and o < offset and e > onset:
             span = float(min(e, offset) - max(o, onset))
             if 4 in pcs:
                 major_t += span
@@ -235,6 +237,31 @@ def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
     r_major, r_minor = at_tonic["ionian"], at_tonic["aeolian"]
     name = "ionian" if r_major >= r_minor else "aeolian"
     return Scale.named(name), round(min(1.0, abs(r_major - r_minor) / 0.2), 3)
+
+
+def _bar_one(barlines, meters) -> Fraction:
+    """Where bar 1 starts, from ``(onset, is numbered 1)`` barlines and ``(onset, n, d)`` meters.
+
+    >>> _bar_one([(Fraction(4), False)], []), _bar_one([(Fraction(5), False)], [])
+    (Fraction(0, 1), Fraction(1, 1))
+    >>> _bar_one([(Fraction(4), True)], []), _bar_one([(Fraction(0), False), (Fraction(1), True)], [])
+    (Fraction(4, 1), Fraction(1, 1))
+    """
+    if not barlines:
+        return Fraction(0)
+    first = barlines[0][0]
+    bars = [(o, Fraction(4 * n, d)) for o, n, d in meters if o < first] or [
+        (Fraction(0), Fraction(4 * n, d)) for _, n, d in meters[:1] or [(0, 4, 4)]
+    ]
+    bars[0] = (Fraction(0), bars[0][1])  # the first meter holds from the start
+    for t, is_one in barlines:
+        if is_one and t - first <= bars[-1][1]:
+            return t
+    for onset, length in reversed(bars):  # back over the whole bars before it
+        first = onset + (first - onset) % length
+        if first != onset:
+            break
+    return first
 
 
 def _looks_like_path(text: str) -> bool:
@@ -265,9 +292,9 @@ def read(
             note lasts until the next one but at most this many bars, with confidence
             0.8 (``meta["note_offsets"] == "next_onset"``).
 
-    Times are quarter notes from the start of the file; bar 1 starts at the first
-    barline, or whole bars before it when that is not numbered 1 (anything before bar 1
-    is a pickup, bar 0).
+    Times are quarter notes from the start of the file; bar 1 starts at its barline, or,
+    when that is not there, whole bars before the first one (anything before bar 1 is a
+    pickup, bar 0).
     """
     text = str(source)
     meta = {"source": "humdrum"}
@@ -287,8 +314,7 @@ def read(
     )
     t = Fraction(0)
     tb: Optional[Fraction] = None
-    first_bar: Optional[Fraction] = None
-    opens_bar_one = False  # whether the first barline says that it is that of bar 1
+    barlines: List[tuple] = []  # (onset, whether it is numbered 1)
     ends: dict = {}  # spine index -> end time of its current event
     key_tracks: dict = {}  # spine -> [(onset, tonic, scale, explicit)]
     meters, beat_times = [], []
@@ -338,9 +364,7 @@ def read(
                         meters.append((t, num, den))
             continue
         if line.startswith("="):
-            if first_bar is None:
-                first_bar = t
-                opens_bar_one = bool(re.match(r"=+1(?!\d)", line))
+            barlines.append((t, bool(re.match(r"=+1(?!\d)", line))))
             continue
         if not spines:
             continue
@@ -416,14 +440,11 @@ def read(
         # a row that starts nothing with a duration (grace notes only) takes no time
 
     end = t
-    first_bar = first_bar or Fraction(0)
-    if not opens_bar_one:  # the whole bars before it are bars too, not a pickup
-        bar = next(
-            (Fraction(4 * n, d) for o, n, d in reversed(meters) if o < first_bar),
-            Fraction(4),
-        )
-        first_bar %= bar
-    meters = [(max(o, first_bar), n, d) for o, n, d in meters]
+    first_bar = _bar_one(barlines, meters)
+    meters = [  # the first one holds from bar 1, wherever it is stated
+        (max(o, first_bar) if i else first_bar, n, d)
+        for i, (o, n, d) in enumerate(meters)
+    ]
     meters = [
         m
         for i, m in enumerate(meters)

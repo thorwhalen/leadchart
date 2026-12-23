@@ -108,3 +108,26 @@ def test_an_excerpt_begins_with_bar_one():
 
 def test_a_meter_that_changes_at_the_first_barline_keeps_its_place():
     assert _bars("1c", "=2", "*M3/4", "2.d", "=3", "2.e") == [(1, 1), (2, 1), (3, 1)]
+
+
+def test_a_pickup_after_an_opening_barline_is_a_pickup():
+    for opening in ("=0", "=-"):
+        assert _bars(opening, "4c", "=1", "1d", "=2", "1e") == [(0, 4), (1, 1), (2, 1)]
+
+
+def test_a_second_barline_one_far_on_does_not_count():
+    assert _bars("1c", "=2", "1d", "=3", "1e", "=1", "1f") == [(n, 1) for n in (1, 2, 3, 4)]
+
+
+def test_a_meter_that_changes_before_the_first_barline_is_followed():
+    assert _bars("1c", "*M3/4", "2.d", "2.e", "=4", "2.f") == [(n, 1) for n in (1, 2, 3, 4)]
+
+
+def test_a_meter_that_is_first_stated_at_the_first_barline_holds_before_it():
+    assert _bars("2.c", "=2", "*M3/4", "2.d", "=3", "2.e", meter="*") == [(1, 1), (2, 1), (3, 1)]
+
+
+@pytest.mark.parametrize("harte", [None, ["C:min", "C:7", "C:7", "F:min", "G:7", "C:min"]])
+def test_a_chord_applied_to_the_fourth_degree_does_not_make_a_minor_tune_major(harte):
+    sheet = _chords("i", "V7/iv", "V7/iv", "iv", "V7", "i", harte=harte)
+    assert (sheet.keys[0].scale.name, sheet.keys[0].confidence) == ("aeolian", 1.0)
