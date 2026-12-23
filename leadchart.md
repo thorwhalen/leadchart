@@ -1,4 +1,4 @@
-> built 2026-12-22 03:48 UTC from 6a030b9 (main) · leadchart 0.0.2. Details: build_info.json
+> built 2026-12-23 13:11 UTC from 2bc6a87 (main) · leadchart 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -644,6 +644,7 @@ Harmonic reduction (`chordify` plus automatic Roman numerals) needs music21, see
 | [`key_scores`](_autosummary/leadchart.infer.html.md#leadchart.infer.key_scores)(hist, \*[, profile])               | All 24 `(correlation, tonic_pc, mode)` scores, best first (`chordsym.key_scores()`). |
 | [`local_keys`](_autosummary/leadchart.infer.html.md#leadchart.infer.local_keys)(notes, \*[, window, hop, profile]) | Windowed key finding: one region per run of windows that agree on the key.           |
 | [`melody_track`](_autosummary/leadchart.infer.html.md#leadchart.infer.melody_track)(tracks)                          | `(name, confidence)` of the track most likely to carry the melody.                   |
+| [`named_like_a_melody`](_autosummary/leadchart.infer.html.md#leadchart.infer.named_like_a_melody)(name)                     | Whether a track's name says that it carries the melody.                              |
 | [`pc_histogram`](_autosummary/leadchart.infer.html.md#leadchart.infer.pc_histogram)(notes)                           | Duration-weighted pitch-class histogram.                                             |
 | [`skyline`](_autosummary/leadchart.infer.html.md#leadchart.infer.skyline)(notes)                                | The top voice: at every onset keep the highest note, cut when a higher one enters.   |
 
@@ -687,9 +688,22 @@ Windowed key finding: one region per run of windows that agree on the key.
 A track named like a melody (`MELODY`, `Vocal`, `Lead`) wins with confidence
 0.9. Otherwise each track is scored on register (mean pitch near the vocal range),
 monophony (few overlapping notes) and density; confidence is the score’s margin.
+Of tracks with equal scores the first wins.
 
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### leadchart.infer.named_like_a_melody(name)
+
+Whether a track’s name says that it carries the melody.
+
+```pycon
+>>> named_like_a_melody("Lead Vocal"), named_like_a_melody("Piano")
+(True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### leadchart.infer.pc_histogram(notes)
 
@@ -1294,9 +1308,9 @@ Needs the `music21` extra (`pip install leadchart[music21]`).
   has them (confidence 1.0); a RomanText analysis’s numerals (1.0); otherwise a
   harmonic reduction: `chordify` the score, keep one chord per bar-beat change, and
   label it (confidence 0.5).
-* **Melody**: the part named like a melody, else the top part’s skyline
-  ([`leadchart.infer.melody_track()`](_autosummary/leadchart.infer.html.md#leadchart.infer.melody_track), [`leadchart.infer.skyline()`](_autosummary/leadchart.infer.html.md#leadchart.infer.skyline)), with that
-  confidence.
+* **Melody**: the skyline ([`leadchart.infer.skyline()`](_autosummary/leadchart.infer.html.md#leadchart.infer.skyline)) of the part named like a
+  melody, else of the likeliest one ([`leadchart.infer.melody_track()`](_autosummary/leadchart.infer.html.md#leadchart.infer.melody_track)): a part that a
+  piano accompanies goes before the piano, and an upper staff before the lower ones.
 * **Key**: the score’s key signature or key, else Krumhansl-Schmuckler on the melody
   and chords ([`leadchart.infer.find_key()`](_autosummary/leadchart.infer.html.md#leadchart.infer.find_key)).
 
@@ -1367,18 +1381,16 @@ The lead sheet as Standard MIDI File bytes (track 1 melody, track 2 chords).
 
 # About this build
 
-This documentation was built on **2026-12-22 03:48 UTC** from commit 6a030b9 on branch main, for **leadchart 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-23 13:11 UTC** from commit 2bc6a87 on branch main, for **leadchart 0.0.3** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install leadchart` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6a030b99629136f803ef197df7d1237edd64f347 |
+| Commit              | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1389,9 +1401,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/leadchart                                                          |
-| Run          | 50966012236                                                                   |
+| Run          | 51340354830                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6a030b99629136f803ef197df7d1237edd64f347 (in the history of the built commit) |
+| Event commit | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 (in the history of the built commit) |
 
 ## Tools
 
@@ -1416,13 +1428,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.3, newer than the documented version (0.0.2).
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout 6a030b99629136f803ef197df7d1237edd64f347
+git checkout 2bc6a877d29fa81781d46c4428a2647e9c9347e4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -309,10 +309,13 @@ score of register, monophony and note density.</p></li>
 <tr class="row-even"><td><p><a class="reference internal" href="#leadchart.infer.melody_track" title="leadchart.infer.melody_track"><code class="xref py py-obj docutils literal notranslate"><span class="pre">melody_track</span></code></a>(tracks)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">confidence)</span></code> of the track most likely to carry the melody.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.infer.pc_histogram" title="leadchart.infer.pc_histogram"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pc_histogram</span></code></a>(notes)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.infer.named_like_a_melody" title="leadchart.infer.named_like_a_melody"><code class="xref py py-obj docutils literal notranslate"><span class="pre">named_like_a_melody</span></code></a>(name)</p></td>
+<td><p>Whether a track's name says that it carries the melody.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.infer.pc_histogram" title="leadchart.infer.pc_histogram"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pc_histogram</span></code></a>(notes)</p></td>
 <td><p>Duration-weighted pitch-class histogram.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#leadchart.infer.skyline" title="leadchart.infer.skyline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skyline</span></code></a>(notes)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#leadchart.infer.skyline" title="leadchart.infer.skyline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skyline</span></code></a>(notes)</p></td>
 <td><p>The top voice: at every onset keep the highest note, cut when a higher one enters.</p></td>
 </tr>
 </tbody>
@@ -372,10 +375,26 @@ scored 0.8-1.0 are right about 70% of the time).</p>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">confidence)</span></code> of the track most likely to carry the melody.</p>
 <p>A track named like a melody (<code class="docutils literal notranslate"><span class="pre">MELODY</span></code>, <code class="docutils literal notranslate"><span class="pre">Vocal</span></code>, <code class="docutils literal notranslate"><span class="pre">Lead</span></code>) wins with confidence
 0.9. Otherwise each track is scored on register (mean pitch near the vocal range),
-monophony (few overlapping notes) and density; confidence is the score’s margin.</p>
+monophony (few overlapping notes) and density; confidence is the score’s margin.
+Of tracks with equal scores the first wins.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="leadchart.infer.named_like_a_melody">
+<span class="sig-prename descclassname"><span class="pre">leadchart.infer.</span></span><span class="sig-name descname"><span class="pre">named_like_a_melody</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/leadchart/infer.html#named_like_a_melody"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#leadchart.infer.named_like_a_melody" title="Link to this definition">¶</a></dt>
+<dd><p>Whether a track’s name says that it carries the melody.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">named_like_a_melody</span><span class="p">(</span><span class="s2">"Lead Vocal"</span><span class="p">),</span> <span class="n">named_like_a_melody</span><span class="p">(</span><span class="s2">"Piano"</span><span class="p">)</span>
+<span class="go">(True, False)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -461,6 +480,7 @@ monophony (few overlapping notes) and density; confidence is the score’s margi
 <li><a class="reference internal" href="#leadchart.infer.key_scores"><code class="docutils literal notranslate"><span class="pre">key_scores()</span></code></a></li>
 <li><a class="reference internal" href="#leadchart.infer.local_keys"><code class="docutils literal notranslate"><span class="pre">local_keys()</span></code></a></li>
 <li><a class="reference internal" href="#leadchart.infer.melody_track"><code class="docutils literal notranslate"><span class="pre">melody_track()</span></code></a></li>
+<li><a class="reference internal" href="#leadchart.infer.named_like_a_melody"><code class="docutils literal notranslate"><span class="pre">named_like_a_melody()</span></code></a></li>
 <li><a class="reference internal" href="#leadchart.infer.pc_histogram"><code class="docutils literal notranslate"><span class="pre">pc_histogram()</span></code></a></li>
 <li><a class="reference internal" href="#leadchart.infer.skyline"><code class="docutils literal notranslate"><span class="pre">skyline()</span></code></a></li>
 </ul>
@@ -474,7 +494,7 @@ monophony (few overlapping notes) and density; confidence is the score’s margi
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=d58853b1"></script>
+</div><script src="../_static/documentation_options.js?v=7cc827d7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

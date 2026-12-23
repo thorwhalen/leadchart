@@ -8,9 +8,9 @@ Needs the `music21` extra (`pip install leadchart[music21]`).
   has them (confidence 1.0); a RomanText analysis’s numerals (1.0); otherwise a
   harmonic reduction: `chordify` the score, keep one chord per bar-beat change, and
   label it (confidence 0.5).
-* **Melody**: the part named like a melody, else the top part’s skyline
-  ([`leadchart.infer.melody_track()`](leadchart.infer.html.md#leadchart.infer.melody_track), [`leadchart.infer.skyline()`](leadchart.infer.html.md#leadchart.infer.skyline)), with that
-  confidence.
+* **Melody**: the skyline ([`leadchart.infer.skyline()`](leadchart.infer.html.md#leadchart.infer.skyline)) of the part named like a
+  melody, else of the likeliest one ([`leadchart.infer.melody_track()`](leadchart.infer.html.md#leadchart.infer.melody_track)): a part that a
+  piano accompanies goes before the piano, and an upper staff before the lower ones.
 * **Key**: the score’s key signature or key, else Krumhansl-Schmuckler on the melody
   and chords ([`leadchart.infer.find_key()`](leadchart.infer.html.md#leadchart.infer.find_key)).
 

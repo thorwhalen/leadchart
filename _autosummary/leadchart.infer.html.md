@@ -34,6 +34,7 @@ Harmonic reduction (`chordify` plus automatic Roman numerals) needs music21, see
 | [`key_scores`](#leadchart.infer.key_scores)(hist, \*[, profile])               | All 24 `(correlation, tonic_pc, mode)` scores, best first (`chordsym.key_scores()`). |
 | [`local_keys`](#leadchart.infer.local_keys)(notes, \*[, window, hop, profile]) | Windowed key finding: one region per run of windows that agree on the key.           |
 | [`melody_track`](#leadchart.infer.melody_track)(tracks)                          | `(name, confidence)` of the track most likely to carry the melody.                   |
+| [`named_like_a_melody`](#leadchart.infer.named_like_a_melody)(name)                     | Whether a track's name says that it carries the melody.                              |
 | [`pc_histogram`](#leadchart.infer.pc_histogram)(notes)                           | Duration-weighted pitch-class histogram.                                             |
 | [`skyline`](#leadchart.infer.skyline)(notes)                                | The top voice: at every onset keep the highest note, cut when a higher one enters.   |
 
@@ -77,9 +78,22 @@ Windowed key finding: one region per run of windows that agree on the key.
 A track named like a melody (`MELODY`, `Vocal`, `Lead`) wins with confidence
 0.9. Otherwise each track is scored on register (mean pitch near the vocal range),
 monophony (few overlapping notes) and density; confidence is the score’s margin.
+Of tracks with equal scores the first wins.
 
 * **Return type:**
   [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### leadchart.infer.named_like_a_melody(name)
+
+Whether a track’s name says that it carries the melody.
+
+```pycon
+>>> named_like_a_melody("Lead Vocal"), named_like_a_melody("Piano")
+(True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### leadchart.infer.pc_histogram(notes)
 

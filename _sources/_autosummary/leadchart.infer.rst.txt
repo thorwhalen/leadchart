@@ -18,6 +18,7 @@ leadchart.infer
       key_scores
       local_keys
       melody_track
+      named_like_a_melody
       pc_histogram
       skyline
    

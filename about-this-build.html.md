@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-22 03:48 UTC** from commit 6a030b9 on branch main, for **leadchart 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-23 13:11 UTC** from commit 2bc6a87 on branch main, for **leadchart 0.0.3** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install leadchart` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6a030b99629136f803ef197df7d1237edd64f347 |
+| Commit              | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/leadchart                                                          |
-| Run          | 50966012236                                                                   |
+| Run          | 51340354830                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6a030b99629136f803ef197df7d1237edd64f347 (in the history of the built commit) |
+| Event commit | 2bc6a877d29fa81781d46c4428a2647e9c9347e4 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.3, newer than the documented version (0.0.2).
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/leadchart && cd leadchart
-git checkout 6a030b99629136f803ef197df7d1237edd64f347
+git checkout 2bc6a877d29fa81781d46c4428a2647e9c9347e4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
