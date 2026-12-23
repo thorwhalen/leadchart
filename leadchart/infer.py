@@ -123,17 +123,27 @@ def skyline(notes: Sequence[Note]) -> Tuple[Note, ...]:
 _MELODY_NAMES = ("melody", "vocal", "voice", "lead", "vox", "sing", "soprano")
 
 
+def named_like_a_melody(name: str) -> bool:
+    """Whether a track's name says that it carries the melody.
+
+    >>> named_like_a_melody("Lead Vocal"), named_like_a_melody("Piano")
+    (True, False)
+    """
+    return any(k in name.lower() for k in _MELODY_NAMES)
+
+
 def melody_track(tracks: Dict[str, Sequence[Note]]) -> Tuple[str, float]:
     """``(name, confidence)`` of the track most likely to carry the melody.
 
     A track named like a melody (``MELODY``, ``Vocal``, ``Lead``) wins with confidence
     0.9. Otherwise each track is scored on register (mean pitch near the vocal range),
     monophony (few overlapping notes) and density; confidence is the score's margin.
+    Of tracks with equal scores the first wins.
     """
     if not tracks:
         raise ValueError("no tracks")
     for name in tracks:
-        if any(k in name.lower() for k in _MELODY_NAMES) and tracks[name]:
+        if named_like_a_melody(name) and tracks[name]:
             return name, 0.9
 
     def score(notes):
@@ -148,7 +158,9 @@ def melody_track(tracks: Dict[str, Sequence[Note]]) -> Tuple[str, float]:
         mono = 1.0 - overlaps / max(len(notes) - 1, 1)
         return 0.5 * register + 0.5 * mono
 
-    ranked = sorted(((score(v), k) for k, v in tracks.items()), reverse=True)
+    ranked = sorted(
+        ((score(v), k) for k, v in tracks.items()), key=lambda x: x[0], reverse=True
+    )
     best = ranked[0]
     margin = best[0] - (ranked[1][0] if len(ranked) > 1 else 0.0)
     return best[1], round(max(0.1, min(0.8, 0.4 + margin)), 3)

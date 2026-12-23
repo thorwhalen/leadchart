@@ -6,9 +6,9 @@ Needs the ``music21`` extra (``pip install leadchart[music21]``).
   has them (confidence 1.0); a RomanText analysis's numerals (1.0); otherwise a
   harmonic reduction: ``chordify`` the score, keep one chord per bar-beat change, and
   label it (confidence 0.5).
-* **Melody**: the part named like a melody, else the top part's skyline
-  (:func:`leadchart.infer.melody_track`, :func:`leadchart.infer.skyline`), with that
-  confidence.
+* **Melody**: the skyline (:func:`leadchart.infer.skyline`) of the part named like a
+  melody, else of the likeliest one (:func:`leadchart.infer.melody_track`): a part that a
+  piano accompanies goes before the piano, and an upper staff before the lower ones.
 * **Key**: the score's key signature or key, else Krumhansl-Schmuckler on the melody
   and chords (:func:`leadchart.infer.find_key`).
 
@@ -18,7 +18,7 @@ Times are music21 offsets (quarter notes).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Union
+from typing import Dict, List, Union
 
 from leadchart import infer
 from leadchart.model import Chord, KeyRegion, LeadSheet, MeterRegion, Note, Scale
@@ -50,6 +50,58 @@ def _notes(part) -> List[Note]:
         if end > start and pitches:
             out.append(Note(start, end, max(p.midi for p in pitches)))
     return out
+
+
+def _tracks(parts) -> Dict[str, List[Note]]:
+    """The notes of each part under its name. The second part of a name (the lower staff
+    of a piano) is ``"Piano (2)"``."""
+    tracks: Dict[str, List[Note]] = {}
+    for i, p in enumerate(parts):
+        # a Score or Stream that is read as one part has no partName
+        name = unique = str(getattr(p, "partName", None) or p.id or f"part{i}")
+        n = 1
+        while unique in tracks:
+            n += 1
+            unique = f"{name} ({n})"
+        tracks[unique] = _notes(p)
+    return tracks
+
+
+def _melody_candidates(parts, tracks: Dict[str, List[Note]]) -> Dict[str, List[Note]]:
+    """The tracks to look for the melody in; ``tracks`` are those of ``parts``, in order.
+
+    A part named like a melody, else the parts that a piano or organ accompanies, else
+    every part, but of the staves of one instrument only the upper one. A part that is
+    not above the lowest staff (a bass) is not taken for an accompanied one.
+    """
+    played = [
+        (p, name, notes) for p, (name, notes) in zip(parts, tracks.items()) if notes
+    ]
+    named = {k: v for _, k, v in played if infer.named_like_a_melody(k)}
+    if named:
+        return named
+
+    def height(notes):
+        return sum(n.pitch for n in notes) / len(notes)
+
+    staff = _m21().stream.PartStaff
+    lowest = min(
+        (height(v) for p, _, v in played if isinstance(p, staff)), default=None
+    )
+    if lowest is not None:
+        solo = {
+            k: v
+            for p, k, v in played
+            if not isinstance(p, staff) and height(v) > lowest
+        }
+        if solo:
+            return solo
+    upper: Dict[str, tuple] = {}
+    for p, k, v in played:  # the staves of part P1 are "P1-Staff1", "P1-Staff2"
+        # two parts that are no staves are two instruments, also with one id
+        key = str(p.id).rsplit("-Staff", 1)[0] if isinstance(p, staff) else k
+        upper.setdefault(key, (k, v))
+    return dict(upper.values())
 
 
 def _chord(c, start, end, *, confidence, symbol="", source_rn="") -> Chord:
@@ -132,15 +184,13 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
 
     # melody
     parts = list(getattr(score, "parts", [])) or [score]
-    tracks = {
-        str(p.partName or p.id or f"part{i}"): _notes(p) for i, p in enumerate(parts)
-    }
-    tracks = {k: v for k, v in tracks.items() if v}
+    all_tracks = _tracks(parts)
+    tracks = {k: v for k, v in all_tracks.items() if v}
     if not tracks:
         notes: tuple = ()
         melody_conf = 0.0
     else:
-        name, melody_conf = infer.melody_track(tracks)
+        name, melody_conf = infer.melody_track(_melody_candidates(parts, all_tracks))
         notes = tuple(
             Note(n.onset, n.offset, n.pitch, confidence=melody_conf)
             for n in infer.skyline(tracks[name])
