@@ -181,37 +181,72 @@ def test_midi_write_then_read_back(tmp_path):
 
 
 def _score(*parts):
+    """A score of ``(name, id, pitches)``; an id like "P1-Staff1" makes a staff of P1."""
     m21 = pytest.importorskip("music21")
     score = m21.stream.Score()
-    for name, pitches in parts:
-        part = m21.stream.PartStaff()
-        part.partName = name
+    for name, id_, pitches in parts:
+        part = m21.stream.PartStaff() if "-Staff" in id_ else m21.stream.Part()
+        part.partName, part.id = name, id_
         for pitch in pitches:
             part.append(m21.note.Note(pitch, quarterLength=1))
         score.insert(0, part)
     return score
 
 
-def test_both_staves_of_a_piano_are_read():
+def _melody(*parts):
     from leadchart.readers.music21_reader import from_score
 
-    s = from_score(_score(("Piano", [72, 74, 76, 77]), ("Piano", [36, 43, 36, 43])))
-    assert [n.pitch for n in s.notes] == [72, 74, 76, 77]
+    return [n.pitch for n in from_score(_score(*parts)).notes]
 
 
-@pytest.mark.parametrize("names", [("Voice", "Voice"), ("Piano", "Piano"), ("", "")])
-def test_the_upper_of_two_parts_of_one_name_is_the_melody(names):
-    from leadchart.readers.music21_reader import from_score
+RIGHT, LEFT = ("Piano", "P1-Staff1"), ("Piano", "P1-Staff2")
 
+
+@pytest.mark.parametrize(
+    "right, left",
+    [([72, 74, 76, 77], [36, 43, 36, 43]), ([79, 81, 79, 81], [60, 55, 60, 55])],
+)
+def test_the_melody_of_a_piano_is_in_its_upper_staff(right, left):
+    assert _melody((*RIGHT, right), (*LEFT, left)) == right
+
+
+def test_the_key_is_found_with_both_staves():
+    from leadchart.readers.music21_reader import _tracks
+
+    parts = _score((*RIGHT, [72]), (*LEFT, [36])).parts
+    assert {k: [n.pitch for n in v] for k, v in _tracks(parts).items()} == {
+        "Piano": [72],
+        "Piano (2)": [36],
+    }
+
+
+def test_an_accompanied_part_goes_before_the_piano():
+    flute, right, left = [76, 79, 76, 74], [67, 64, 67, 64], [48, 55, 48, 55]
+    piano = (*RIGHT, right), (*LEFT, left)
+    assert _melody(("Flute", "P2", flute), *piano) == flute
+    assert _melody(*piano, ("Tenor", "P2", [60, 62, 60, 59])) == [60, 62, 60, 59]
+    assert _melody(("Bass", "P2", [36, 43, 36, 43]), *piano) == right
+    assert _melody(("Flute", "P2", flute), *piano, ("Vocal", "P3", [60, 60, 60, 60])) == [60] * 4
+
+
+@pytest.mark.parametrize("name", ["Voice", "Violin"])
+def test_the_first_of_two_equal_parts_is_the_melody(name):
     upper, lower = [77, 77, 77, 77], [57, 57, 57, 57]  # equally far from the vocal range
-    s = from_score(_score((names[0], upper), (names[1], lower)))
-    assert [n.pitch for n in s.notes] == upper
+    assert _melody((name, "P1", upper), (name, "P2", lower)) == upper
+
+
+def test_a_stream_without_parts_is_read():
+    m21 = pytest.importorskip("music21")
+    from leadchart.readers.music21_reader import from_score
+
+    stream = m21.stream.Stream([m21.note.Note(p, quarterLength=1) for p in (60, 62, 64)])
+    assert [n.pitch for n in from_score(stream).notes] == [60, 62, 64]
 
 
 def test_a_part_named_like_the_second_of_another_is_kept():
     from leadchart.readers.music21_reader import _tracks
 
-    parts = _score(("A", [60]), ("A (2)", [61]), ("A", [62])).parts
+    parts = _score(("A", "1", [60]), ("A (2)", "2", [61]), ("A", "3", [62])).parts
     assert [n[0].pitch for n in _tracks(parts).values()] == [60, 61, 62]
 
 
