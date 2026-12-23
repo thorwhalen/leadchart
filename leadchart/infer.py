@@ -148,7 +148,10 @@ def melody_track(tracks: Dict[str, Sequence[Note]]) -> Tuple[str, float]:
         mono = 1.0 - overlaps / max(len(notes) - 1, 1)
         return 0.5 * register + 0.5 * mono
 
-    ranked = sorted(((score(v), k) for k, v in tracks.items()), reverse=True)
+    # Of equal tracks the first wins: scores list the upper parts first.
+    ranked = sorted(
+        ((score(v), k) for k, v in tracks.items()), key=lambda x: x[0], reverse=True
+    )
     best = ranked[0]
     margin = best[0] - (ranked[1][0] if len(ranked) > 1 else 0.0)
     return best[1], round(max(0.1, min(0.8, 0.4 + margin)), 3)

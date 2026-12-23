@@ -18,7 +18,7 @@ Times are music21 offsets (quarter notes).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Union
+from typing import Dict, List, Union
 
 from leadchart import infer
 from leadchart.model import Chord, KeyRegion, LeadSheet, MeterRegion, Note, Scale
@@ -50,6 +50,20 @@ def _notes(part) -> List[Note]:
         if end > start and pitches:
             out.append(Note(start, end, max(p.midi for p in pitches)))
     return out
+
+
+def _tracks(parts) -> Dict[str, List[Note]]:
+    """The notes of each part under its name. The second part of a name (the lower staff
+    of a piano) is ``"Piano (2)"``."""
+    tracks: Dict[str, List[Note]] = {}
+    for i, p in enumerate(parts):
+        name = unique = str(p.partName or p.id or f"part{i}")
+        n = 1
+        while unique in tracks:
+            n += 1
+            unique = f"{name} ({n})"
+        tracks[unique] = _notes(p)
+    return tracks
 
 
 def _chord(c, start, end, *, confidence, symbol="", source_rn="") -> Chord:
@@ -132,10 +146,7 @@ def from_score(score, *, meta: dict = None) -> LeadSheet:
 
     # melody
     parts = list(getattr(score, "parts", [])) or [score]
-    tracks = {
-        str(p.partName or p.id or f"part{i}"): _notes(p) for i, p in enumerate(parts)
-    }
-    tracks = {k: v for k, v in tracks.items() if v}
+    tracks = {k: v for k, v in _tracks(parts).items() if v}
     if not tracks:
         notes: tuple = ()
         melody_conf = 0.0

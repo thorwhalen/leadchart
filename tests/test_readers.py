@@ -180,6 +180,41 @@ def test_midi_write_then_read_back(tmp_path):
     assert all(c.confidence == 0.5 for c in back.chords)  # inferred by reduction
 
 
+def _score(*parts):
+    m21 = pytest.importorskip("music21")
+    score = m21.stream.Score()
+    for name, pitches in parts:
+        part = m21.stream.PartStaff()
+        part.partName = name
+        for pitch in pitches:
+            part.append(m21.note.Note(pitch, quarterLength=1))
+        score.insert(0, part)
+    return score
+
+
+def test_both_staves_of_a_piano_are_read():
+    from leadchart.readers.music21_reader import from_score
+
+    s = from_score(_score(("Piano", [72, 74, 76, 77]), ("Piano", [36, 43, 36, 43])))
+    assert [n.pitch for n in s.notes] == [72, 74, 76, 77]
+
+
+@pytest.mark.parametrize("names", [("Voice", "Voice"), ("Piano", "Piano"), ("", "")])
+def test_the_upper_of_two_parts_of_one_name_is_the_melody(names):
+    from leadchart.readers.music21_reader import from_score
+
+    upper, lower = [77, 77, 77, 77], [57, 57, 57, 57]  # equally far from the vocal range
+    s = from_score(_score((names[0], upper), (names[1], lower)))
+    assert [n.pitch for n in s.notes] == upper
+
+
+def test_a_part_named_like_the_second_of_another_is_kept():
+    from leadchart.readers.music21_reader import _tracks
+
+    parts = _score(("A", [60]), ("A (2)", [61]), ("A", [62])).parts
+    assert [n[0].pitch for n in _tracks(parts).values()] == [60, 61, 62]
+
+
 def test_humdrum_ties_graces_pickup_and_labels():
     text = "\n".join(
         [
