@@ -131,3 +131,11 @@ def test_a_meter_that_is_first_stated_at_the_first_barline_holds_before_it():
 def test_a_chord_applied_to_the_fourth_degree_does_not_make_a_minor_tune_major(harte):
     sheet = _chords("i", "V7/iv", "V7/iv", "iv", "V7", "i", harte=harte)
     assert (sheet.keys[0].scale.name, sheet.keys[0].confidence) == ("aeolian", 1.0)
+
+
+def test_a_meter_that_is_first_stated_after_some_bars_starts_where_it_is():
+    after = ["*M3/4", "2.f", "=5", "2.g"]
+    assert _bars("=1", "1c", "=2", "1d", "=3", *after, meter="*") == [(n, 1) for n in (1, 2, 3, 4)]
+    assert _bars("1c", "=2", "1d", "=3", "1e", "=4", *after, meter="*") == [
+        (n, 1) for n in (1, 2, 3, 4, 5)
+    ]

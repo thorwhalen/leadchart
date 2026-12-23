@@ -440,8 +440,10 @@ def read(
         # a row that starts nothing with a duration (grace notes only) takes no time
 
     end = t
+    if meters and barlines and meters[0][0] > barlines[0][0]:
+        meters.insert(0, (Fraction(0), 4, 4))  # bars have gone by, and none is stated
     first_bar = _bar_one(barlines, meters)
-    meters = [  # the first one holds from bar 1, wherever it is stated
+    meters = [  # one that is stated at the first barline holds before it too
         (max(o, first_bar) if i else first_bar, n, d)
         for i, (o, n, d) in enumerate(meters)
     ]
