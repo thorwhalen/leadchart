@@ -19,8 +19,12 @@ rather than by note durations, so the grid is read here directly:
 * key and meter come from the melody's spine; section labels prefer Billboard's
   ``*>Label>Verse`` over its ``*>Letter>A``.
 
-Times are in quarter notes; bars are counted from the first barline (a pickup before
-it is bar 0). Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
+An applied numeral (``V7/V``) is read in the key of its target, which is kept as
+``Chord.applied``, also when a ``**harte`` spine gives the pitches.
+
+Times are in quarter notes; bars are counted from the barline of bar 1 (a pickup before
+it is bar 0). When the first barline is not numbered 1, the whole bars before it are
+counted too, so that a file that opens without ``=1`` starts with bar 1. Spine splits (``*^``/``*v``) are not supported (CoCoPops has none).
 """
 
 from __future__ import annotations
@@ -142,11 +146,23 @@ def _harte_chord(token: str):
 
 
 def _roman_chord(token: str, tonic: int):
-    """``(root_pc, pcs, None)`` from a ``**harm`` numeral (``-VII``, ``ii7``), or None."""
+    """``(root_pc, pcs, bass_pc)`` from a ``**harm`` numeral (``-VII``, ``ii7``), or None.
+
+    An applied one (``V7/V``) is read in the key of what follows the slash.
+
+    >>> _roman_chord("V7/V", 0), _roman_chord("V/x", 0)
+    ((2, (0, 4, 7, 10), 2), None)
+    """
     from chordseq.roman import parse_roman
     from chordseq.tokens import SEVENTHS, TRIADS
 
     core = re.sub(r"^[\d.%]+", "", token).replace("-", "b").rstrip(";")
+    core, _, target = core.partition("/")
+    if target:
+        applied_to = _roman_chord(target, tonic)
+        if applied_to is None:
+            return None
+        tonic = applied_to[0]
     core_letter = core[-1:] if core[-1:] in _INVERSION else ""
     core = re.sub(r"[abcd]$", "", core)  # inversion letters
     parts = parse_roman(core)
@@ -168,6 +184,19 @@ def _roman_chord(token: str, tonic: int):
 
 
 _INVERSION = {"b": 1, "c": 2, "d": 3}
+
+
+def _applied_to(numeral: str, tonic: int) -> str:
+    """The major-referenced numeral of the triad that ``numeral`` is applied to, or ``""``.
+
+    >>> _applied_to("V7/V", 0), _applied_to("V/-VI", 0), _applied_to("V/V/V", 0), _applied_to("V7", 0)
+    ('V', 'bVI', 'II', '')
+    """
+    target = _roman_chord(numeral.partition("/")[2], tonic)
+    if target is None:
+        return ""
+    root, pcs, _ = target
+    return theory.roman_numeral((root - tonic) % 12, theory.triad_pcs(pcs))
 
 
 def _infer_mode(tonic: int, notes, chords, onset: float, offset: float):
@@ -237,7 +266,8 @@ def read(
             0.8 (``meta["note_offsets"] == "next_onset"``).
 
     Times are quarter notes from the start of the file; bar 1 starts at the first
-    barline (anything before it is a pickup, bar 0).
+    barline, or whole bars before it when that is not numbered 1 (anything before bar 1
+    is a pickup, bar 0).
     """
     text = str(source)
     meta = {"source": "humdrum"}
@@ -258,12 +288,14 @@ def read(
     t = Fraction(0)
     tb: Optional[Fraction] = None
     first_bar: Optional[Fraction] = None
+    opens_bar_one = False  # whether the first barline says that it is that of bar 1
     ends: dict = {}  # spine index -> end time of its current event
     key_tracks: dict = {}  # spine -> [(onset, tonic, scale, explicit)]
     meters, beat_times = [], []
     sections: dict = {}  # onset -> (priority, label)
     notes: List[list] = []  # [onset, offset or None, pitch, has_duration]
-    chords: List[list] = []  # [onset, offset or None, root, pcs, bass, rn, inversion]
+    # [onset, offset or None, root, pcs, bass, rn, inversion, applied]
+    chords: List[list] = []
 
     for line in text.splitlines():
         if not line or line.startswith("!"):
@@ -308,6 +340,7 @@ def read(
         if line.startswith("="):
             if first_bar is None:
                 first_bar = t
+                opens_bar_one = bool(re.match(r"=+1(?!\d)", line))
             continue
         if not spines:
             continue
@@ -364,8 +397,9 @@ def read(
             if parsed is None and rn and not _is_rest(h_tok):
                 parsed = _roman_chord(h_tok, tonic)
             if parsed is not None:
-                inv = _INVERSION.get(rn[-1:], 0) if rn else 0
-                chords.append([t, None if d is None else t + d, *parsed, rn, inv])
+                inv = _INVERSION.get(rn.partition("/")[0][-1:], 0)
+                stop = None if d is None else t + d
+                chords.append([t, stop, *parsed, rn, inv, _applied_to(rn, tonic)])
 
         s_tok = get(stamp)
         if s_tok not in (".", ""):
@@ -383,6 +417,12 @@ def read(
 
     end = t
     first_bar = first_bar or Fraction(0)
+    if not opens_bar_one:  # the whole bars before it are bars too, not a pickup
+        bar = next(
+            (Fraction(4 * n, d) for o, n, d in reversed(meters) if o < first_bar),
+            Fraction(4),
+        )
+        first_bar %= bar
     meters = [(max(o, first_bar), n, d) for o, n, d in meters]
     meters = [
         m
@@ -466,8 +506,9 @@ def read(
                 bass_pc=b,
                 source_rn=rn,
                 inversion=inv,
+                applied=applied,
             )
-            for o, e, r, pcs, b, rn, inv in chords
+            for o, e, r, pcs, b, rn, inv, applied in chords
             if e > o
         ),
         keys=tuple(keys_t),
