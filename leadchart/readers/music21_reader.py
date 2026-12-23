@@ -98,7 +98,9 @@ def _melody_candidates(parts, tracks: Dict[str, List[Note]]) -> Dict[str, List[N
             return solo
     upper: Dict[str, tuple] = {}
     for p, k, v in played:  # the staves of part P1 are "P1-Staff1", "P1-Staff2"
-        upper.setdefault(str(p.id).rsplit("-Staff", 1)[0], (k, v))
+        # two parts that are no staves are two instruments, also with one id
+        key = str(p.id).rsplit("-Staff", 1)[0] if isinstance(p, staff) else k
+        upper.setdefault(key, (k, v))
     return dict(upper.values())
 
 

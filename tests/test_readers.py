@@ -211,13 +211,20 @@ def test_the_melody_of_a_piano_is_in_its_upper_staff(right, left):
 
 
 def test_the_key_is_found_with_both_staves():
-    from leadchart.readers.music21_reader import _tracks
+    from leadchart.readers.music21_reader import from_score
 
-    parts = _score((*RIGHT, [72]), (*LEFT, [36])).parts
-    assert {k: [n.pitch for n in v] for k, v in _tracks(parts).items()} == {
-        "Piano": [72],
-        "Piano (2)": [36],
-    }
+    right = [74, 69, 74, 69]  # D and A: the third is in the left hand
+    minor, major = (
+        from_score(_score((*RIGHT, right), (*LEFT, left))).keys
+        for left in ([50, 53, 57, 53], [50, 54, 57, 54])
+    )
+    assert minor != major
+
+
+def test_two_parts_with_one_name_and_id_are_two_instruments():
+    guitar = "Guitar", "Guitar"  # music21 gives a named part of MusicXML its name as id
+    tune = [64, 67, 69, 67]
+    assert _melody((*guitar, [52, 52, 52, 52]), (*guitar, tune)) == tune
 
 
 def test_an_accompanied_part_goes_before_the_piano():
