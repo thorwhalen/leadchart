@@ -195,7 +195,9 @@ def _measures(*lengths, name="C5"):
     for i, length in enumerate(lengths):
         notes = [m21.note.Note(name, quarterLength=length)] if length else []
         part.append(m21.stream.Measure(notes, number=i))
-    part.getElementsByClass(m21.stream.Measure)[0].insert(0, m21.meter.TimeSignature("4/4"))
+    part.getElementsByClass(m21.stream.Measure)[0].insert(
+        0, m21.meter.TimeSignature("4/4")
+    )
     return part
 
 
